@@ -24,14 +24,13 @@ export function getDailyPuzzle(date = new Date()): Puzzle {
 
   const exactMatch = entries.find(([key]) => key === todayKey);
   if (exactMatch) {
-    return { ...exactMatch[1], puzzleDate: exactMatch[0] };
+    return exactMatch[1];
   }
 
   const nearestPrevious = [...entries].reverse().find(([key]) => key <= todayKey);
   if (nearestPrevious) {
-    return { ...nearestPrevious[1], puzzleDate: nearestPrevious[0] };
+    return nearestPrevious[1];
   }
 
-  const [lastDate, lastPuzzle] = entries[entries.length - 1];
-  return { ...lastPuzzle, puzzleDate: lastDate };
+  return entries[entries.length - 1][1];
 }

@@ -13,7 +13,7 @@ export function distanceMiles(
   const a =
     Math.sin(dLat / 2) ** 2 +
     Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-  return EARTH_RADIUS_MILES * 2 * Math.asin(Math.sqrt(Math.min(1, Math.max(0, a))));
+  return EARTH_RADIUS_MILES * 2 * Math.asin(Math.sqrt(a));
 }
 
 /** Format miles for display */

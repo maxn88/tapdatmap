@@ -47,12 +47,13 @@ export function scoreBoundary(
   lat: number,
   lng: number,
   boundary: Boundary,
+  roundNumber: number,
 ) {
   const normalizedLng = ((lng + 180) % 360 + 360) % 360 - 180;
   const guess = point([normalizedLng, lat]);
   const hitBoundary = booleanPointInPolygon(guess, boundary) ||
     (normalizedLng === -180 && booleanPointInPolygon([180, lat], boundary));
-  const maxScore = MAX_POINTS_PER_ROUND;
+  const maxScore = MAX_POINTS_PER_ROUND * roundNumber;
   if (hitBoundary) {
     return { hitBoundary, distanceMiles: 0, score: maxScore };
   }
@@ -75,7 +76,7 @@ export function scoreBoundary(
   return {
     hitBoundary,
     distanceMiles,
-    score: calculateRoundScore(distanceMiles),
+    score: Math.min(maxScore - 1, calculateRoundScore(distanceMiles, roundNumber)),
     nearestBoundaryPoint,
   };
 }

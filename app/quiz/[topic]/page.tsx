@@ -37,7 +37,7 @@ export default async function QuizPage({ params }: Props) {
   if (!quiz) notFound();
 
   return (
-    <main className="h-dvh overflow-hidden pb-[env(safe-area-inset-bottom)] bg-gray-950 text-white">
+    <main className="h-screen bg-gray-950 text-white">
       <GameEngine puzzle={quiz} mode="quiz" />
     </main>
   );
