@@ -3,14 +3,13 @@ export const revalidate = 0; // never cache — puzzle must be fresh each reques
 import { Suspense } from "react";
 import GameEngine from "@/components/GameEngine";
 import QuizMenu from "@/components/QuizMenu";
-import AdBanner from "@/components/AdBanner";
 import { getDailyPuzzle } from "@/lib/puzzles";
 
 export default function HomePage() {
   const puzzle = getDailyPuzzle();
 
   return (
-    <main className="fixed inset-0 grid grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-gray-950 text-white">
+    <main className="fixed inset-0 grid grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-gray-950 pb-[env(safe-area-inset-bottom)] text-white">
       <details className="relative z-30 shrink-0 border-b border-white/10 bg-gray-950">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">
           <span>Daily challenge</span>
@@ -24,14 +23,12 @@ export default function HomePage() {
       {/* Game */}
       <div className="relative min-h-0 overflow-hidden">
         <div className="absolute inset-0">
-        <Suspense fallback={<LoadingScreen />}>
-          <GameEngine puzzle={puzzle} mode="daily" />
-        </Suspense>
+          <Suspense fallback={<LoadingScreen />}>
+            <GameEngine puzzle={puzzle} mode="daily" />
+          </Suspense>
         </div>
       </div>
 
-      {/* Ad banner */}
-      <div className="h-[calc(70px+env(safe-area-inset-bottom,0px))] overflow-hidden pb-[env(safe-area-inset-bottom)]"><AdBanner /></div>
     </main>
   );
 }
