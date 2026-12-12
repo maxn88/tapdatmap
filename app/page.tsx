@@ -10,22 +10,26 @@ export default function HomePage() {
   const puzzle = getDailyPuzzle();
 
   return (
-    <main className="h-screen flex flex-col bg-gray-950 text-white">
-      {/* Quiz topic strip — compact on mobile */}
-      <div className="flex items-center gap-2 px-3 py-1.5 bg-gray-900 border-b border-gray-800 overflow-x-auto scrollbar-none">
-        <span className="text-xs text-gray-500 uppercase tracking-widest shrink-0 hidden sm:inline">Quizzes</span>
-        <QuizMenu />
-      </div>
+    <main className="h-dvh overflow-hidden flex flex-col bg-gray-950 text-white">
+      <details className="relative z-30 shrink-0 border-b border-white/10 bg-gray-950">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+          <span>Daily challenge</span>
+          <span className="text-yellow-400">Choose a quiz ▾</span>
+        </summary>
+        <nav aria-label="Quiz topics" className="absolute inset-x-0 top-full max-h-[60dvh] overflow-y-auto border-b border-white/10 bg-gray-950 p-3 shadow-xl [&>div]:flex-wrap [&_a]:min-h-11">
+          <QuizMenu />
+        </nav>
+      </details>
 
       {/* Game */}
-      <div className="flex-1 overflow-hidden">
+      <div className="min-h-0 flex-1 overflow-hidden">
         <Suspense fallback={<LoadingScreen />}>
           <GameEngine puzzle={puzzle} mode="daily" />
         </Suspense>
       </div>
 
       {/* Ad banner */}
-      <AdBanner />
+      <div className="shrink-0 pb-[env(safe-area-inset-bottom)]"><AdBanner /></div>
     </main>
   );
 }

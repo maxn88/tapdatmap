@@ -1,27 +1,56 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { createScoreImage, scoreDate, tileDistance } from "@/lib/score-image";
+import { scoreSharePath } from "@/lib/share-score";
 import type { GuessResult } from "@/lib/types";
-import { formatDistance } from "@/lib/geo";
-import { scoreLabel, maxPossibleScore } from "@/lib/scoring";
+import { scoreLabel, maxPossibleScore, scoreHue } from "@/lib/scoring";
 
 interface Props {
   results: GuessResult[];
   totalScore: number;
   mode: "daily" | "quiz";
+  title: string;
+  puzzleDate?: string;
   onRestart: () => void;
 }
 
-export default function ShareCard({ results, totalScore, mode, onRestart }: Props) {
-  const label = scoreLabel(totalScore);
-  const pct = Math.round((totalScore / maxPossibleScore()) * 100);
+export default function ShareCard({ results, totalScore, mode, title, puzzleDate, onRestart }: Props) {
+  const max = maxPossibleScore(results.length);
+  const label = scoreLabel(totalScore, results.length);
+  const pct = max ? Math.round(totalScore / max * 100) : 0;
+  const date = scoreDate(puzzleDate);
+  const [image,setImage]=useState<{file:File,url:string} | null>(null);
+  const [notice,setNotice]=useState("");
 
-  const shareText = buildShareText(results, totalScore, label);
+  useEffect(()=>{
+    let stale=false;
+    let objectUrl:string | undefined;
+    createScoreImage({title:mode==="daily" ? "Daily "+title : title, date, totalScore, tiles:results}).then(file=>{
+      if(stale)return;
+      objectUrl=URL.createObjectURL(file);
+      setImage({file,url:objectUrl});
+    }).catch(()=>{
+      if(!stale)setNotice("Couldn’t make a share image on this device.");
+    });
+    return ()=>{stale=true;if(objectUrl)URL.revokeObjectURL(objectUrl);};
+  },[date,mode,results,title,totalScore]);
 
-  function handleShare() {
+  async function handleShare() {
+    const url = new URL(scoreSharePath(results,puzzleDate,title), window.location.origin).href;
     if (navigator.share) {
-      navigator.share({ title: "TapDatMap", text: shareText });
-    } else {
-      navigator.clipboard.writeText(shareText).then(() => alert("Copied to clipboard!"));
+      try {
+        await navigator.share({title:"TapDatMap Score",url});
+        return;
+      } catch(error) {
+        if (error instanceof DOMException && error.name==="AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setNotice("Scorecard link copied.");
+    } catch {
+      setNotice(url);
     }
   }
 
@@ -33,7 +62,7 @@ export default function ShareCard({ results, totalScore, mode, onRestart }: Prop
           Tap<span className="text-yellow-400">Dat</span>Map
         </div>
         <div className="text-gray-400 text-sm mt-1">
-          {mode === "daily" ? "Daily Puzzle" : "Quiz Complete"}
+          {mode === "daily" ? title : "Quiz Complete"} · {date}
         </div>
       </div>
 
@@ -42,20 +71,20 @@ export default function ShareCard({ results, totalScore, mode, onRestart }: Prop
         <div className="text-6xl font-black text-white tabular-nums">
           {totalScore.toLocaleString()}
         </div>
-        <div className="text-gray-400 mt-1">out of {maxPossibleScore().toLocaleString()}</div>
+        <div className="text-gray-400 mt-1">out of {max.toLocaleString()}</div>
         <div className="mt-2 text-xl font-bold text-yellow-400">{label}</div>
-        <div className="mt-1 text-sm text-gray-500">{pct}% accuracy</div>
+        <div className="mt-1 text-sm text-gray-500">{pct}% of available points</div>
       </div>
 
       {/* Round breakdown */}
       <div className="flex flex-col gap-2">
         {results.map((r) => (
-          <div key={r.roundNumber} className="flex items-center justify-between text-sm">
-            <span className="text-gray-400">
-              R{r.roundNumber} · {r.round.answer}
+          <div key={r.roundNumber} className="flex items-center justify-between gap-2 text-sm">
+            <span className="min-w-0 text-gray-400">
+              <span aria-hidden="true" className="mr-2 inline-block h-2 w-2 rounded-full" style={{backgroundColor:`hsl(${scoreHue(r.score)} 85% 67%)`}} />R{r.roundNumber} · {r.round.answer}
             </span>
             <div className="flex items-center gap-3">
-              <span className="text-gray-500">{formatDistance(r.distanceMiles)}</span>
+              <span className="text-gray-500">{tileDistance(r.distanceMiles)}</span>
               <span className="text-white font-semibold tabular-nums w-16 text-right">
                 +{r.score.toLocaleString()}
               </span>
@@ -76,9 +105,9 @@ export default function ShareCard({ results, totalScore, mode, onRestart }: Prop
       <div className="flex gap-3">
         <button
           onClick={handleShare}
-          className="flex-1 py-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 active:scale-95 transition-all text-gray-900 font-bold"
+          className="flex-1 py-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 active:scale-95 transition-all text-gray-900 font-bold disabled:opacity-45"
         >
-          Share Results
+          Share Score
         </button>
         {mode === "quiz" && (
           <button
@@ -89,20 +118,8 @@ export default function ShareCard({ results, totalScore, mode, onRestart }: Prop
           </button>
         )}
       </div>
+      {image && <a href={image.url} download={image.file.name} className="text-center text-sm font-medium text-yellow-300 underline underline-offset-4">Download PNG</a>}
+      <p role="status" className="text-center text-xs text-gray-300">{notice}</p>
     </div>
   );
-}
-
-function buildShareText(results: GuessResult[], total: number, label: string): string {
-  const today = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  const lines = [`TapDatMap — ${today}`, `Score: ${total.toLocaleString()} (${label})`, ""];
-  const emojis = results.map((r) => {
-    if (r.distanceMiles < 50) return "🟩";
-    if (r.distanceMiles < 200) return "🟨";
-    if (r.distanceMiles < 500) return "🟧";
-    return "🟥";
-  });
-  lines.push(emojis.join(""));
-  lines.push("tapdatmap.com");
-  return lines.join("\n");
 }

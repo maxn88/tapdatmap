@@ -13,6 +13,7 @@ export interface Round {
 
 export interface Puzzle {
   puzzleNumber: number;
+  puzzleDate?: string;
   title: string;
   rounds: Round[];
 }
