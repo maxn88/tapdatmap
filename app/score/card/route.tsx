@@ -14,7 +14,7 @@ export function GET(req:Request) {
       <div style={{width:"100%",height:"100%",display:"flex",flexDirection:"column",padding:"33px 35px 30px",background:"#111c30",border:"2px solid #344259",borderRadius:32}}>
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
           <div style={{display:"flex",alignItems:"center",fontSize:34,fontWeight:700,gap:14}}>
-            <div style={{display:"flex",justifyContent:"center",alignItems:"center",width:48,height:48,borderRadius:12,background:"#f9ce59",color:"#152039"}}>●</div>TapDatMap
+            <div style={{display:"flex",justifyContent:"center",alignItems:"center",width:48,height:48,borderRadius:12,background:"#f9ce59",color:"#152039"}}><svg width="25" height="29" viewBox="0 0 24 28"><path d="M12 1a10 10 0 0 0-10 10c0 7 10 16 10 16s10-9 10-16A10 10 0 0 0 12 1z" fill="#152039"/><circle cx="12" cy="11" r="3.5" fill="#f9ce59"/></svg></div>TapDatMap
           </div>
           <div style={{display:"flex",fontSize:22,fontWeight:700,color:"#b9c7d8"}}>{s.date}</div>
         </div>
