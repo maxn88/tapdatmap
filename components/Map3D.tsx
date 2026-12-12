@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useCallback, useEffect } from "react";
+import { useRef, useCallback, useEffect, useState } from "react";
 import Map, {
   Layer,
   Source,
@@ -12,8 +12,9 @@ import "mapbox-gl/dist/mapbox-gl.css";
 import { bbox } from "@turf/turf";
 import type { Boundary } from "@/lib/boundaries";
 import type { Round } from "@/lib/types";
+import OutlineMap from "./OutlineMap";
 
-const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN!;
+const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
 const isMobile = () => typeof window !== "undefined" && window.innerWidth < 768;
 const defaultZoom = () => (isMobile() ? 1.8 : 2.3);
@@ -36,6 +37,13 @@ interface Props {
 
 export default function Map3D({ round, phase, onGuess, guessPin, boundary, boundaryTarget }: Props) {
   const mapRef = useRef<MapRef>(null);
+  const satelliteReady = useRef(false);
+  const [outline,setOutline]=useState(!MAPBOX_TOKEN);
+  useEffect(()=>{
+    if(outline)return;
+    const timer=setTimeout(()=>{if(!satelliteReady.current)setOutline(true)},5500);
+    return ()=>clearTimeout(timer);
+  },[outline]);
 
   const handleClick = useCallback(
     (e: MapMouseEvent) => {
@@ -83,6 +91,8 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
       ? buildArc(guessPin.lng, guessPin.lat, target[0], target[1])
       : null;
 
+  if(outline) return <OutlineMap round={round} phase={phase} onGuess={onGuess} guessPin={guessPin} boundary={boundary} boundaryTarget={boundaryTarget}/>;
+
   return (
     <div className="relative w-full h-full">
       <Map
@@ -100,6 +110,11 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
         mapStyle="mapbox://styles/mapbox/satellite-v9"
         terrain={{ source: "mapbox-dem", exaggeration: 1.5 }}
         cursor={phase === "guessing" ? "crosshair" : "default"}
+        onLoad={() => { satelliteReady.current = true; }}
+        onError={(event) => {
+          const error = event.error as Error & {status?:number};
+          if (!satelliteReady.current || error?.status===401 || error?.status===403) setOutline(true);
+        }}
         onClick={handleClick}
         style={{ width: "100%", height: "100%" }}
       >
@@ -172,10 +187,11 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
         )}
       </Map>
 
+      <button type="button" onClick={()=>setOutline(true)} className="absolute right-2 top-2 z-10 min-h-10 rounded-lg bg-slate-950/90 px-3 text-xs font-semibold text-white">Outline map</button>
       {/* Crosshair hint */}
       {phase === "guessing" && (
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/60 text-white text-sm px-3 py-1.5 rounded-full pointer-events-none">
-          Click anywhere on the map to place your guess
+          Tap the map to place your guess
         </div>
       )}
     </div>
