@@ -1,6 +1,6 @@
 import { maxPossibleScore, scoreHue, SCORE_TIME_ZONE } from "./scoring";
 
-interface ScoreTile { roundNumber: number; score: number; distanceMiles: number }
+interface ScoreTile { roundNumber: number; score: number; distanceMiles: number; distanceCapped?: boolean }
 export interface ScoreImage { title: string; date: string; totalScore: number; tiles: ScoreTile[] }
 
 export function scoreDate(puzzleDate?: string) {
@@ -11,11 +11,11 @@ export function scoreDate(puzzleDate?: string) {
   return new Intl.DateTimeFormat("en-US", { timeZone: SCORE_TIME_ZONE, dateStyle: "medium" }).format(new Date());
 }
 
-export function tileDistance(miles: number) {
-  if (miles >= 500) return "500+ mi";
+export function tileDistance(miles: number, distanceCapped = false) {
+  if (distanceCapped) return "500+ mi";
   if (miles === 0) return "0 mi";
   if (miles < 1) return "<1 mi";
-  return `${Math.min(499, Math.round(miles))} mi`;
+  return `${Math.round(miles).toLocaleString("en-US")} mi`;
 }
 
 export function drawScoreImage(canvas: HTMLCanvasElement, { title, date, totalScore, tiles }: ScoreImage) {
@@ -56,7 +56,7 @@ export function drawScoreImage(canvas: HTMLCanvasElement, { title, date, totalSc
     pill(x+11,y+11,158,12,6,accent);
     text(x+16,y+39,`ROUND ${tile.roundNumber}`,16,"#b8c8dc",true);
     text(x+15,y+65,fmt(tile.score),35,accent,true);
-    text(x+16,y+113,tileDistance(tile.distanceMiles),19,"#c5d3e6");
+    text(x+16,y+113,tileDistance(tile.distanceMiles,tile.distanceCapped),19,"#c5d3e6");
   });
   c.strokeStyle="#334259";c.beginPath();c.moveTo(64,529+plus);c.lineTo(1016,529+plus);c.stroke();
   text(66,550+plus,"TAPDATMAP.COM",19,"#f9ce59",true);
