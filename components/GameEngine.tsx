@@ -42,8 +42,8 @@ export default function GameEngine({ puzzle, mode }: Props) {
         const boundary = await loadBoundary(currentRound);
         const distance = boundary ? 0 : distanceMiles(lat, lng, currentRound.lat, currentRound.lng);
         const result = boundary
-          ? scoreBoundary(lat, lng, boundary, roundNumber)
-          : { distanceMiles: distance, score: calculateRoundScore(distance, roundNumber) };
+          ? scoreBoundary(lat, lng, boundary)
+          : { distanceMiles: distance, score: calculateRoundScore(distance) };
         setBoundary(boundary);
         setBoundaryTarget("nearestBoundaryPoint" in result ? result.nearestBoundaryPoint : undefined);
 
@@ -90,11 +90,11 @@ export default function GameEngine({ puzzle, mode }: Props) {
 
   if (phase === "complete") {
     return (
-      <div className="flex flex-col h-screen bg-gray-950">
+      <div className="flex h-full min-h-0 flex-col bg-gray-950">
         <Header title={puzzle.title} score={totalScore} roundIndex={roundIndex} total={puzzle.rounds.length} />
         <div className="flex-1 overflow-y-auto">
           <div className="flex items-center justify-center min-h-full p-4">
-            <ShareCard results={results} totalScore={totalScore} mode={mode} onRestart={handleRestart} />
+            <ShareCard results={results} totalScore={totalScore} mode={mode} title={puzzle.title} puzzleDate={"puzzleDate" in puzzle ? puzzle.puzzleDate : undefined} onRestart={handleRestart} />
           </div>
         </div>
       </div>
@@ -102,7 +102,7 @@ export default function GameEngine({ puzzle, mode }: Props) {
   }
 
   return (
-    <div className="flex flex-col h-screen bg-gray-950">
+    <div className="flex h-full min-h-0 flex-col bg-gray-950">
       <Header
         title={puzzle.title}
         score={totalScore}
@@ -110,7 +110,7 @@ export default function GameEngine({ puzzle, mode }: Props) {
         total={puzzle.rounds.length}
       />
 
-      <div className="flex flex-col md:flex-row flex-1 overflow-hidden">
+      <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
         {/* Map — takes all remaining space on mobile */}
         <div className="flex-1 md:flex-1 relative min-h-0">
           <Map3D
@@ -124,7 +124,7 @@ export default function GameEngine({ puzzle, mode }: Props) {
         </div>
 
         {/* Panel — fixed compact height on mobile, sidebar on desktop */}
-        <div className="h-[45vh] md:h-auto md:flex-none md:w-72 flex flex-col bg-gray-900 border-t md:border-t-0 md:border-l border-gray-800 overflow-y-auto shrink-0">
+        <div className="max-h-[min(43dvh,23rem)] md:max-h-none md:w-80 flex flex-col bg-gray-900 border-t md:border-t-0 md:border-l border-gray-800 overflow-y-auto shrink-0">
           {guessError && (
             <p className="px-3 pt-3 text-sm text-amber-300" role="status">
               Couldn’t check that guess. Tap the map to try again.
@@ -133,8 +133,6 @@ export default function GameEngine({ puzzle, mode }: Props) {
           {phase === "guessing" && (
             <CluePanel
               round={currentRound}
-              roundNumber={roundIndex + 1}
-              totalRounds={puzzle.rounds.length}
             />
           )}
           {phase === "result" && results.length > 0 && (
@@ -168,10 +166,10 @@ function Header({
         <span className="text-base font-black tracking-tight text-white">
           Tap<span className="text-yellow-400">Dat</span>Map
         </span>
-        <span className="text-xs text-gray-400 hidden sm:inline">{title}</span>
+        <span className="text-xs text-gray-400">{title}</span>
       </div>
       <div className="flex items-center gap-6">
-        <div className="flex gap-1.5">
+        <div className="flex gap-1.5" aria-label={`Round ${roundIndex+1} of ${total}`}>
           {Array.from({ length: total }).map((_, i) => (
             <div
               key={i}
