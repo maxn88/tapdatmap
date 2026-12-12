@@ -29,7 +29,7 @@ export function GET(req:Request) {
               <div style={{height:12,borderRadius:6,background:accent}}/>
               <div style={{display:"flex",fontSize:16,color:"#b8c8dc",marginTop:12,fontWeight:700}}>ROUND {t.roundNumber}</div>
               <div style={{display:"flex",fontSize:36,color:accent,fontWeight:700}}>{fmt(t.score)}</div>
-              <div style={{display:"flex",fontSize:19,color:"#c5d3e6"}}>{tileDistance(t.distanceMiles)}</div>
+              <div style={{display:"flex",fontSize:19,color:"#c5d3e6"}}>{tileDistance(t.distanceMiles,t.distanceCapped)}</div>
             </div>
           })}
         </div>
