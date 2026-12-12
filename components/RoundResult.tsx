@@ -3,7 +3,6 @@
 import type { GuessResult } from "@/lib/types";
 import { boundaryKind } from "@/lib/boundaries";
 import { formatDistance } from "@/lib/geo";
-import { distanceColor as scoreColor } from "@/lib/scoring";
 
 interface Props {
   result: GuessResult;
@@ -14,68 +13,29 @@ interface Props {
 
 export default function RoundResult({ result, roundNumber, totalRounds, onNext }: Props) {
   const isLast = roundNumber === totalRounds;
-  const colorClass = scoreColor(result.distanceMiles);
+  const proximity = result.hitBoundary
+    ? "Inside the boundary · Full points"
+    : formatDistance(result.distanceMiles) + (boundaryKind(result.round) ? " outside the boundary" : " from the target");
 
   return (
-    <div className="flex flex-col gap-2 p-3 md:gap-5 md:p-5 animate-fade-in">
-      {/* Score + state hit — one row on mobile */}
-      <div className="flex items-center justify-between">
-        <div>
-          <span className="text-3xl md:text-5xl font-black text-white tabular-nums">
-            {result.score.toLocaleString()}
-          </span>
-          <span className="text-gray-400 text-xs ml-1">pts</span>
+    <div className="flex min-h-0 flex-col bg-gray-900 md:flex-1">
+      <div role="status" aria-atomic="true" className="animate-fade-in min-h-0 overflow-y-auto px-4 pt-3 md:p-5">
+        <div className="flex items-start justify-between gap-3 md:flex-col-reverse">
+          <div className="min-w-0">
+            <h2 className="break-words text-lg font-bold leading-tight tracking-tight text-white md:text-2xl">{result.round.answer}</h2>
+            <p className={result.hitBoundary ? "mt-1 text-sm text-emerald-300" : "mt-1 text-sm text-gray-300"}>{proximity}</p>
+          </div>
+          <p className="shrink-0 text-right tabular-nums md:text-left">
+            <span className="text-2xl font-black leading-none tracking-tight text-yellow-400 md:text-4xl">{result.score.toLocaleString("en-US")}</span>
+            <span className="block text-xs text-gray-300 md:inline"> / 1,000 pts</span>
+          </p>
         </div>
-        {result.hitBoundary && (
-          <span className="text-green-400 text-xs font-semibold bg-green-500/10 border border-green-500/30 px-2 py-0.5 rounded-full">
-            Inside · Full points
-          </span>
-        )}
       </div>
-
-      {/* Stats row */}
-      <div className="bg-gray-800 rounded-xl p-2.5 md:p-4 flex flex-col gap-1.5 md:gap-2">
-        <div className="flex items-center justify-between text-xs md:text-sm">
-          <span className="text-gray-400">{boundaryKind(result.round) ? "Distance to boundary" : "Distance"}</span>
-          <span className={`font-bold ${result.hitBoundary ? "text-green-400" : colorClass}`}>
-            {result.hitBoundary ? "Inside" : formatDistance(result.distanceMiles)}
-          </span>
-        </div>
-        <div className="flex items-center justify-between text-xs md:text-sm">
-          <span className="text-gray-400">Answer</span>
-          <span className="text-white font-semibold text-right max-w-[160px] truncate">
-            {result.round.answer}
-          </span>
-        </div>
-        {/* Distance bar — hidden on mobile */}
-        {!result.hitBoundary && <DistanceBar miles={result.distanceMiles} className="hidden md:block" />}
-      </div>
-
-      {/* Next button */}
-      <button
-        onClick={onNext}
-        className="w-full py-2 md:py-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 active:scale-95 transition-all text-gray-900 font-bold text-sm md:text-base"
-      >
-        {isLast ? "See Results" : "Next Round →"}
-      </button>
-    </div>
-  );
-}
-
-function DistanceBar({ miles, className = "" }: { miles: number; className?: string }) {
-  const MAX = 3000;
-  const pct = Math.min(100, (miles / MAX) * 100);
-  const color =
-    miles < 50 ? "bg-green-400" : miles < 200 ? "bg-yellow-400" : miles < 500 ? "bg-orange-400" : "bg-red-400";
-
-  return (
-    <div className={className}>
-      <div className="flex justify-between text-xs text-gray-500 mb-1">
-        <span>0 mi</span>
-        <span>3,000 mi</span>
-      </div>
-      <div className="h-2 w-full bg-gray-700 rounded-full overflow-hidden">
-        <div className={`h-full rounded-full transition-all duration-700 ${color}`} style={{ width: `${pct}%` }} />
+      <div className="sticky bottom-0 mt-auto shrink-0 bg-gray-900 px-4 py-3 md:p-5">
+        <button type="button" onClick={onNext}
+          className="min-h-12 w-full rounded-xl bg-yellow-400 px-4 text-base font-bold text-gray-950 transition-colors hover:bg-yellow-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:bg-yellow-500">
+          {isLast ? "See results" : "Next round →"}
+        </button>
       </div>
     </div>
   );
