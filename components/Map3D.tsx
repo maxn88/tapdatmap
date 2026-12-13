@@ -7,19 +7,31 @@ import Map, {
   Marker,
   type MapRef,
   type MapMouseEvent,
-} from "react-map-gl/mapbox-legacy";
-import "mapbox-gl/dist/mapbox-gl.css";
+} from "react-map-gl/maplibre";
+import "maplibre-gl/dist/maplibre-gl.css";
+import type { StyleSpecification } from "maplibre-gl";
 import { bbox } from "@turf/turf";
 import type { Boundary } from "@/lib/boundaries";
 import type { Round } from "@/lib/types";
 import OutlineMap from "./OutlineMap";
 
-const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
-
-const isMobile = () => typeof window !== "undefined" && window.innerWidth < 768;
-const defaultZoom = () => (isMobile() ? 1.1 : 1.55);
-const HOME_CENTER: [number, number] = [-98, 41];
-
+const HOME_CENTER: [number, number] = [-103, 38];
+const defaultZoom = () => (typeof window !== "undefined" && window.innerWidth < 768 ? 0.45 : 0.95);
+const GLOBE_STYLE: StyleSpecification = {
+  version: 8,
+  projection: { type: "globe" },
+  sky: { "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 0.95, 4, 0.7, 7, 0] },
+  sources: {
+    earth: {
+      type: "raster", tileSize: 256, maxzoom: 8,
+      tiles: ["https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg"],
+      attribution: '<a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/" target="_blank" rel="noopener noreferrer">NASA Blue Marble imagery</a>',
+    },
+  },
+  layers: [{ id: "earth-imagery", type: "raster", source: "earth", paint: {
+    "raster-fade-duration": 150, "raster-contrast": 0.08, "raster-saturation": -0.12,
+  } }],
+};
 
 interface GuessPin {
   lat: number;
@@ -39,12 +51,26 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
   const mapRef = useRef<MapRef>(null);
   const mapFrame = useRef<HTMLDivElement>(null);
   const satelliteReady = useRef(false);
-  const [outline,setOutline]=useState(!MAPBOX_TOKEN);
-  useEffect(()=>{
-    if(outline)return;
-    const timer=setTimeout(()=>{if(!satelliteReady.current)setOutline(true)},5500);
-    return ()=>clearTimeout(timer);
-  },[outline]);
+  const [outline, setOutline] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [states, setStates] = useState<GeoJSON.FeatureCollection | null>(null);
+  useEffect(() => {
+    if (outline) return;
+    const timer = setTimeout(() => { if (!satelliteReady.current) setOutline(true); }, 16000);
+    return () => clearTimeout(timer);
+  }, [outline]);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/map-outline.json", { signal: controller.signal })
+      .then(r => { if (!r.ok) throw new Error("State outlines unavailable"); return r.json(); })
+      .then((data: Record<string, GeoJSON.Position[][][]>) => {
+        if (controller.signal.aborted) return;
+        setStates({ type: "FeatureCollection", features: Object.entries(data).map(([id, coordinates]) => ({
+          type: "Feature", properties: { id }, geometry: { type: "MultiPolygon", coordinates },
+        })) });
+      }).catch(() => { /* Imagery remains playable without state outlines. */ });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     if (outline || !mapFrame.current || typeof ResizeObserver === "undefined") return;
@@ -61,8 +87,9 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
 
   const handleClick = useCallback(
     (e: MapMouseEvent) => {
-      if (phase !== "guessing" || !mapRef.current?.getMap().isPointOnSurface(e.point)) return;
-      onGuess(e.lngLat.lat, e.lngLat.lng);
+      if (phase !== "guessing" || !satelliteReady.current || !e.target.transform.isPointOnMapSurface(e.point)) return;
+      const position = e.lngLat.wrap();
+      onGuess(position.lat, position.lng);
     },
     [phase, onGuess]
   );
@@ -97,13 +124,20 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
       ? buildArc(guessPin.lng, guessPin.lat, target[0], target[1])
       : null;
 
-  if(outline) return <OutlineMap round={round} phase={phase} onGuess={onGuess} guessPin={guessPin} boundary={boundary} boundaryTarget={boundaryTarget}/>;
+  if (outline) return <div className="relative h-full w-full">
+    <OutlineMap round={round} phase={phase} onGuess={onGuess} guessPin={guessPin} boundary={boundary} boundaryTarget={boundaryTarget} />
+    <button type="button" className="absolute bottom-2 right-10 z-10 min-h-10 rounded-lg bg-slate-950/90 px-3 text-xs text-white" onClick={() => {
+      satelliteReady.current = false;
+      setLoaded(false);
+      setOutline(false);
+    }}>Try globe</button>
+  </div>;
 
   return (
     <div ref={mapFrame} className="relative h-full w-full bg-[#070c18]">
       <Map
         ref={mapRef}
-        mapboxAccessToken={MAPBOX_TOKEN}
+        attributionControl={{ compact: true }}
         initialViewState={{
           longitude: HOME_CENTER[0],
           latitude: HOME_CENTER[1],
@@ -111,29 +145,31 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
           pitch: 0,
           bearing: 0,
         }}
-        minZoom={0.45}
+        minZoom={-0.1}
         maxZoom={12}
-        mapStyle="mapbox://styles/mapbox/satellite-v9"
-        projection="globe"
+        mapStyle={GLOBE_STYLE}
         dragRotate={false}
         touchPitch={false}
         maxPitch={0}
         cursor={phase === "guessing" ? "crosshair" : "default"}
         onLoad={(event) => {
           satelliteReady.current = true;
+          setLoaded(true);
           event.target.touchZoomRotate?.disableRotation();
-          event.target.setFog({
-            color: "#a8bfdb", "high-color": "#3165a0",
-            "space-color": "#070c18", "horizon-blend": 0.14, "star-intensity": 0.16,
-          });
         }}
         onError={(event) => {
-          const error = event.error as Error & {status?:number};
-          if (!satelliteReady.current || error?.status===401 || error?.status===403) setOutline(true);
+          const message = event.error?.message ?? "";
+          if (/webgl|gl context/i.test(message)) setOutline(true);
         }}
         onClick={handleClick}
         style={{ width: "100%", height: "100%" }}
       >
+        {states && <Source id="us-outlines" type="geojson" data={states}>
+          <Layer id="us-state-lines" type="line" paint={{
+            "line-color": "#dfebff", "line-opacity": ["interpolate", ["linear"], ["zoom"], 0, 0.18, 4, 0.53, 9, 0.76],
+            "line-width": ["interpolate", ["linear"], ["zoom"], 0, 0.6, 8, 1.4],
+          }} />
+        </Source>}
         {phase === "result" && boundary && (
           <Source id="answer-boundary" type="geojson" data={boundary}>
             <Layer id="answer-fill" type="fill" paint={{ "fill-color": "#22c55e", "fill-opacity": 0.2 }} />
@@ -185,6 +221,7 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
         {phase === "guessing" && <button type="button" onClick={resetGlobe} className="min-h-11 rounded-lg bg-slate-950/90 px-3 text-xs font-semibold text-white">Recenter U.S.</button>}
         <button type="button" onClick={()=>setOutline(true)} className="min-h-11 rounded-lg bg-slate-950/90 px-3 text-xs font-semibold text-white">Outline map</button>
       </div>
+      {!loaded && <div className="pointer-events-none absolute inset-0 grid place-items-center text-sm text-slate-200" role="status">Loading globe…</div>}
       {/* Crosshair hint */}
       {phase === "guessing" && (
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/75 whitespace-nowrap text-white text-xs sm:text-sm px-3 py-1.5 rounded-full pointer-events-none">
