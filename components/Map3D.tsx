@@ -17,8 +17,8 @@ import OutlineMap from "./OutlineMap";
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
 const isMobile = () => typeof window !== "undefined" && window.innerWidth < 768;
-const defaultZoom = () => (isMobile() ? 1.8 : 2.3);
-const defaultCenter = (): [number, number] => isMobile() ? [-96, 38] : [-95, 47];
+const defaultZoom = () => (isMobile() ? 1.1 : 1.55);
+const HOME_CENTER: [number, number] = [-98, 41];
 
 
 interface GuessPin {
@@ -53,9 +53,15 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
     return () => observer.disconnect();
   }, [outline]);
 
+  const resetGlobe = useCallback(() => {
+    mapRef.current?.flyTo({
+      center: HOME_CENTER, zoom: defaultZoom(), pitch: 0, bearing: 0, duration: 650,
+    });
+  }, []);
+
   const handleClick = useCallback(
     (e: MapMouseEvent) => {
-      if (phase !== "guessing") return;
+      if (phase !== "guessing" || !mapRef.current?.getMap().isPointOnSurface(e.point)) return;
       onGuess(e.lngLat.lat, e.lngLat.lng);
     },
     [phase, onGuess]
@@ -77,20 +83,12 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
       mapRef.current.flyTo({
         center: [round.lng, round.lat],
         zoom: boundary ? 3 : 5,
-        pitch: 45,
+        pitch: 0,
         duration: 1200,
       });
     }
-    if (phase === "guessing") {
-      mapRef.current?.flyTo({
-        center: defaultCenter(),
-        zoom: defaultZoom(),
-        pitch: 0,
-        bearing: 0,
-        duration: 800,
-      });
-    }
-  }, [phase, round, boundary]);
+    if (phase === "guessing") resetGlobe();
+  }, [phase, round, boundary, resetGlobe]);
 
   // Arc GeoJSON between guess and answer
   const target = boundary ? boundaryTarget : round && ([round.lng, round.lat] as const);
@@ -102,23 +100,33 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
   if(outline) return <OutlineMap round={round} phase={phase} onGuess={onGuess} guessPin={guessPin} boundary={boundary} boundaryTarget={boundaryTarget}/>;
 
   return (
-    <div ref={mapFrame} className="relative w-full h-full">
+    <div ref={mapFrame} className="relative h-full w-full bg-[#070c18]">
       <Map
         ref={mapRef}
         mapboxAccessToken={MAPBOX_TOKEN}
         initialViewState={{
-          longitude: defaultCenter()[0],
-          latitude: defaultCenter()[1],
+          longitude: HOME_CENTER[0],
+          latitude: HOME_CENTER[1],
           zoom: defaultZoom(),
           pitch: 0,
           bearing: 0,
         }}
-        minZoom={1.5}
+        minZoom={0.45}
         maxZoom={12}
         mapStyle="mapbox://styles/mapbox/satellite-v9"
-        terrain={{ source: "mapbox-dem", exaggeration: 1.5 }}
+        projection="globe"
+        dragRotate={false}
+        touchPitch={false}
+        maxPitch={0}
         cursor={phase === "guessing" ? "crosshair" : "default"}
-        onLoad={() => { satelliteReady.current = true; }}
+        onLoad={(event) => {
+          satelliteReady.current = true;
+          event.target.touchZoomRotate?.disableRotation();
+          event.target.setFog({
+            color: "#a8bfdb", "high-color": "#3165a0",
+            "space-color": "#070c18", "horizon-blend": 0.14, "star-intensity": 0.16,
+          });
+        }}
         onError={(event) => {
           const error = event.error as Error & {status?:number};
           if (!satelliteReady.current || error?.status===401 || error?.status===403) setOutline(true);
@@ -126,28 +134,6 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
         onClick={handleClick}
         style={{ width: "100%", height: "100%" }}
       >
-        {/* Terrain DEM source */}
-        <Source
-          id="mapbox-dem"
-          type="raster-dem"
-          url="mapbox://mapbox.mapbox-terrain-dem-v1"
-          tileSize={512}
-          maxzoom={14}
-        />
-
-        {/* Sky layer for atmosphere */}
-        <Layer
-          id="sky"
-          type="sky"
-          paint={
-            {
-              "sky-type": "atmosphere",
-              "sky-atmosphere-sun": [0, 90],
-              "sky-atmosphere-sun-intensity": 15,
-            } as object
-          }
-        />
-
         {phase === "result" && boundary && (
           <Source id="answer-boundary" type="geojson" data={boundary}>
             <Layer id="answer-fill" type="fill" paint={{ "fill-color": "#22c55e", "fill-opacity": 0.2 }} />
@@ -195,11 +181,14 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
         )}
       </Map>
 
-      <button type="button" onClick={()=>setOutline(true)} className="absolute right-2 top-2 z-10 min-h-10 rounded-lg bg-slate-950/90 px-3 text-xs font-semibold text-white">Outline map</button>
+      <div className="absolute right-2 top-2 z-10 flex flex-wrap justify-end gap-2">
+        {phase === "guessing" && <button type="button" onClick={resetGlobe} className="min-h-11 rounded-lg bg-slate-950/90 px-3 text-xs font-semibold text-white">Recenter U.S.</button>}
+        <button type="button" onClick={()=>setOutline(true)} className="min-h-11 rounded-lg bg-slate-950/90 px-3 text-xs font-semibold text-white">Outline map</button>
+      </div>
       {/* Crosshair hint */}
       {phase === "guessing" && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/60 text-white text-sm px-3 py-1.5 rounded-full pointer-events-none">
-          Tap the map to place your guess
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/75 whitespace-nowrap text-white text-xs sm:text-sm px-3 py-1.5 rounded-full pointer-events-none">
+          Drag to spin · Zoom in · Tap to guess
         </div>
       )}
     </div>
