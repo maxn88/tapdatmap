@@ -41,7 +41,7 @@ export function parseScoreShare(q: URLSearchParams): ScoreImage | null {
     const distanceMiles=Number(value);
     return {distanceMiles,roundNumber:i+1,score:calculateRoundScore(distanceMiles),distanceCapped:legacy && distanceMiles===ZERO_SCORE_MILES};
   });
-  return {title:p?"Daily Puzzle #"+p+(isDailyLevel(level)?" · "+levelLabel[level]:""):"Quiz",date:scoreDate(d),attempt:!legacy && p && a && validAttempt(a) ? Number(a) : undefined,totalScore:tiles.reduce((s,x)=>s+x.score,0),tiles};
+  return {title:p?"Daily Challenge"+(isDailyLevel(level)?" · "+levelLabel[level]:""):"Quiz",date:scoreDate(d),attempt:!legacy && p && a && validAttempt(a) ? Number(a) : undefined,totalScore:tiles.reduce((s,x)=>s+x.score,0),tiles};
 }
 
 export function scoreSearchParams(input:Record<string,string|string[]|undefined>): URLSearchParams {

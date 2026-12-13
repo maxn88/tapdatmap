@@ -98,5 +98,37 @@
     "Gateway Arch, St. Louis, MO",
     "Graceland, TN",
     "The Pentagon, VA"
-  ]
+  ],
+  "hardClues": {
+    "Fort McHenry, MD": "Find the star-shaped fort whose bombardment inspired the national anthem. It guards a harbor at a bend in the Patapsco River.",
+    "Cadillac Ranch, TX": "Find ten brightly painted cars planted nose-first in a field just off old Route 66.",
+    "Cape Hatteras Lighthouse, NC": "Find the spiral-striped brick lighthouse that was moved inland to escape erosion on a narrow Atlantic barrier island.",
+    "Wright Brothers National Memorial, NC": "Find the dune-top memorial where four granite markers trace the distances of the first powered flights in 1903.",
+    "Little Bighorn Battlefield, MT": "Find the battlefield above the river where Lakota and Northern Cheyenne forces defeated Custer’s command in 1876.",
+    "Vietnam Veterans Memorial, DC": "Find Maya Lin’s sunken black granite wall bearing thousands of names, near the west end of a long reflecting pool.",
+    "Portland Head Light, ME": "Find the lighthouse at Cape Elizabeth that marks the entrance to a major harbor on Casco Bay.",
+    "Grand Coulee Dam, WA": "Find the hydroelectric dam on the upper Columbia River that impounds Franklin D. Roosevelt Lake.",
+    "Mackinac Bridge, MI": "Find the suspension bridge spanning the strait between Lake Michigan and Lake Huron.",
+    "Chimney Rock National Historic Site, NE": "Find the narrow Nebraska spire that marked the route for covered wagons on the Oregon Trail.",
+    "Golden Spike National Historic Site, UT": "Find the meeting point of two railroads at Promontory Summit, where the last spike was driven in 1869.",
+    "Fallingwater, PA": "Find the Frank Lloyd Wright house built over a waterfall on Bear Run in the Laurel Highlands.",
+    "Jefferson Memorial, DC": "Find the domed memorial on the south shore of the Tidal Basin honoring the author of the Declaration of Independence.",
+    "Chesapeake Bay Bridge-Tunnel, VA": "Find the highway crossing that dips into two tunnels at the mouth of the largest estuary in the United States.",
+    "Biltmore Estate, NC": "Find the Vanderbilt estate built on a ridge above the French Broad River in the Blue Ridge Mountains.",
+    "Liberty Bell, PA": "Find the building that displays a cracked bell inscribed with the words ‘Proclaim Liberty,’ across from the hall where the Declaration was adopted.",
+    "The Alamo, TX": "Find the former Spanish mission with a curved parapet where an 1836 siege became a rallying cry.",
+    "One World Trade Center, NY": "Find the 1,776-foot tower beside two square reflecting pools near the lower tip of an island in the Hudson River.",
+    "Chrysler Building, NY": "Find the Art Deco skyscraper topped by a stainless-steel crown with sunbursts and decorated with eagle-shaped ornaments.",
+    "Independence Hall, PA": "Find the brick building with a central steeple where both the Declaration of Independence and the Constitution were debated and adopted.",
+    "Alcatraz Island, CA": "Find the island prison reached by boat from a wharf on the east side of the Golden Gate.",
+    "USS Arizona Memorial, HI": "Find the white memorial that straddles the submerged remains of a battleship on the south coast of Oʻahu.",
+    "Fenway Park, MA": "Find the baseball park with a towering green left-field wall, near the Back Bay Fens.",
+    "Wrigley Field, IL": "Find the baseball park with ivy-covered outfield walls and a hand-operated scoreboard, west of Lake Michigan.",
+    "Hoover Dam, NV/AZ": "Find the curved concrete dam in Black Canyon where the Colorado River leaves Lake Mead.",
+    "Hollywood Sign, CA": "Find the hillside sign that began as a real-estate ad and later lost its last four letters.",
+    "Space Needle, WA": "Find the saucer-topped observation tower built for the 1962 World’s Fair, on a narrow strip of land between salt water and a freshwater lake.",
+    "Gateway Arch, St. Louis, MO": "Find the stainless-steel arch on the western bank of the Mississippi River, just downstream of its meeting with the Missouri.",
+    "Graceland, TN": "Find Elvis Presley’s estate on the east side of the Mississippi River, north of the Tennessee–Mississippi line.",
+    "The Pentagon, VA": "Find the five-sided federal headquarters across the Potomac River from the National Mall."
+  }
 }
