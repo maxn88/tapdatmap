@@ -16,19 +16,25 @@ import type { Round } from "@/lib/types";
 import OutlineMap from "./OutlineMap";
 
 const HOME_CENTER: [number, number] = [-103, 38];
-const defaultZoom = () => (typeof window !== "undefined" && window.innerWidth < 768 ? 0.45 : 0.95);
+const defaultZoom = () => (typeof window !== "undefined" && window.innerWidth < 768 ? 0.8 : 1.35);
 const GLOBE_STYLE: StyleSpecification = {
   version: 8,
   projection: { type: "globe" },
   sky: { "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 0.95, 4, 0.7, 7, 0] },
   sources: {
     earth: {
-      type: "raster", tileSize: 256, maxzoom: 8,
-      tiles: ["https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg"],
+      type: "raster", tileSize: 256, maxzoom: 2,
+      tiles: ["/blue-marble/{z}/{x}/{y}.jpg"],
       attribution: '<a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/" target="_blank" rel="noopener noreferrer">NASA Blue Marble imagery</a>',
+    },
+    detail: {
+      type: "raster", tileSize: 256, minzoom: 3, maxzoom: 8,
+      tiles: ["https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg"],
     },
   },
   layers: [{ id: "earth-imagery", type: "raster", source: "earth", paint: {
+    "raster-fade-duration": 150, "raster-contrast": 0.08, "raster-saturation": -0.12,
+  } }, { id: "earth-detail", type: "raster", source: "detail", minzoom: 2.75, paint: {
     "raster-fade-duration": 150, "raster-contrast": 0.08, "raster-saturation": -0.12,
   } }],
 };
@@ -224,7 +230,7 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
       {!loaded && <div className="pointer-events-none absolute inset-0 grid place-items-center text-sm text-slate-200" role="status">Loading globe…</div>}
       {/* Crosshair hint */}
       {phase === "guessing" && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/75 whitespace-nowrap text-white text-xs sm:text-sm px-3 py-1.5 rounded-full pointer-events-none">
+        <div className="absolute bottom-11 sm:bottom-4 left-1/2 -translate-x-1/2 bg-black/75 whitespace-nowrap text-white text-xs sm:text-sm px-3 py-1.5 rounded-full pointer-events-none">
           Drag to spin · Zoom in · Tap to guess
         </div>
       )}
