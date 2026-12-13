@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
-import type { Puzzle, Quiz, GuessResult, GamePhase } from "@/lib/types";
+import type { Puzzle, Quiz, GuessResult } from "@/lib/types";
 import { distanceMiles } from "@/lib/geo";
 import { loadBoundary, scoreBoundary, type Boundary } from "@/lib/boundaries";
+import { dailyAttemptKey, emptyDailyRun, readDailyRun, recordDailyGuess, type DailyRun } from "@/lib/daily-attempt";
 import { calculateRoundScore } from "@/lib/scoring";
 import RoundResult from "./RoundResult";
 import ShareCard from "./ShareCard";
@@ -17,11 +18,31 @@ interface Props {
   mode: "daily" | "quiz";
 }
 
-export default function GameEngine({ puzzle, mode }: Props) {
-  const [roundIndex, setRoundIndex] = useState(0);
-  const [phase, setPhase] = useState<GamePhase>("guessing");
-  const [guessPin, setGuessPin] = useState<{ lat: number; lng: number } | null>(null);
-  const [results, setResults] = useState<GuessResult[]>([]);
+const subscribe = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
+
+function readSaved(key: string, rounds: Puzzle["rounds"]) {
+  try { return readDailyRun(window.localStorage.getItem(key), rounds); }
+  catch { return emptyDailyRun; }
+}
+
+export default function GameEngine(props: Props) {
+  const hydrated = useSyncExternalStore(subscribe, clientReady, serverReady);
+  const { puzzle, mode } = props;
+  const storageKey = mode === "daily" && "puzzleNumber" in puzzle && puzzle.puzzleDate
+    ? dailyAttemptKey(puzzle.puzzleDate, puzzle.puzzleNumber) : undefined;
+  if (storageKey && !hydrated) return <div className="p-4 text-sm text-gray-400">Loading puzzle…</div>;
+  return <Game key={storageKey ?? puzzle.title} {...props} storageKey={storageKey} />;
+}
+
+function Game({ puzzle, mode, storageKey }: Props & { storageKey?: string }) {
+  const [run, setRun] = useState<DailyRun>(() => storageKey ? readSaved(storageKey, puzzle.rounds) : emptyDailyRun);
+  const { phase, results, attempt } = run;
+  const roundIndex = phase === "guessing" ? results.length : results.length - 1;
+  const savedGuess = phase === "result" ? results.at(-1) : undefined;
+  const [pendingGuess, setPendingGuess] = useState<{ lat: number; lng: number } | null>(null);
+  const guessPin = savedGuess ? { lat: savedGuess.guessLat, lng: savedGuess.guessLng } : pendingGuess;
   const [boundary, setBoundary] = useState<Boundary | null>(null);
   const [boundaryTarget, setBoundaryTarget] = useState<[number, number]>();
   const [guessError, setGuessError] = useState(false);
@@ -30,11 +51,32 @@ export default function GameEngine({ puzzle, mode }: Props) {
   const currentRound = puzzle.rounds[roundIndex];
   const totalScore = results.reduce((sum, r) => sum + r.score, 0);
 
+  const saveRun = useCallback((next: DailyRun) => {
+    setRun(next);
+    if (!storageKey) return;
+    try {
+      const saved = readSaved(storageKey, puzzle.rounds);
+      // A tab on an older attempt should not overwrite a newer one.
+      if (next.attempt >= saved.attempt) window.localStorage.setItem(storageKey, JSON.stringify(next));
+    } catch { /* the current run still works without browser storage */ }
+  }, [storageKey, puzzle.rounds]);
+
+  useEffect(() => {
+    if (!savedGuess || boundary) return;
+    let active = true;
+    loadBoundary(savedGuess.round).then(restored => {
+      if (!active || !restored) return;
+      setBoundary(restored);
+      setBoundaryTarget(scoreBoundary(savedGuess.guessLat, savedGuess.guessLng, restored).nearestBoundaryPoint);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [savedGuess, boundary]);
+
   const handleGuess = useCallback(
     async (lat: number, lng: number) => {
       if (phase !== "guessing" || guessLockedRef.current) return;
       guessLockedRef.current = true;
-      setGuessPin({ lat, lng });
+      setPendingGuess({ lat, lng });
       setGuessError(false);
 
       try {
@@ -47,46 +89,39 @@ export default function GameEngine({ puzzle, mode }: Props) {
         setBoundary(boundary);
         setBoundaryTarget("nearestBoundaryPoint" in result ? result.nearestBoundaryPoint : undefined);
 
-        setResults((prev) => [
-          ...prev,
-          {
-            round: currentRound,
-            guessLat: lat,
-            guessLng: lng,
-            ...result,
-            roundNumber,
-          },
-        ]);
-        setPhase("result");
+        const guess: GuessResult = {
+          round: currentRound, guessLat: lat, guessLng: lng, ...result, roundNumber,
+        };
+        const latest = storageKey ? readSaved(storageKey, puzzle.rounds).attempt : 0;
+        saveRun(recordDailyGuess(run, guess, latest));
+        setPendingGuess(null);
       } catch (error) {
         guessLockedRef.current = false;
-        setGuessPin(null);
+        setPendingGuess(null);
         setGuessError(true);
         console.error("Failed to score guess", error);
       }
     },
-    [phase, currentRound, roundIndex]
+    [phase, currentRound, roundIndex, storageKey, puzzle.rounds, run, saveRun]
   );
 
   const handleNext = useCallback(() => {
-    const nextIndex = roundIndex + 1;
-    if (nextIndex >= puzzle.rounds.length) {
-      setPhase("complete");
-    } else {
-      guessLockedRef.current = false;
-      setRoundIndex(nextIndex);
-      setGuessPin(null);
-      setPhase("guessing");
-    }
-  }, [roundIndex, puzzle.rounds.length]);
+    if (run.phase !== "result") return;
+    const complete = results.length >= puzzle.rounds.length;
+    guessLockedRef.current = false;
+    setBoundary(null);
+    setBoundaryTarget(undefined);
+    saveRun({ ...run, phase: complete ? "complete" : "guessing" });
+  }, [run, results.length, puzzle.rounds.length, saveRun]);
 
   const handleRestart = useCallback(() => {
     guessLockedRef.current = false;
-    setRoundIndex(0);
-    setPhase("guessing");
-    setGuessPin(null);
-    setResults([]);
-  }, []);
+    setPendingGuess(null);
+    setBoundary(null);
+    setBoundaryTarget(undefined);
+    setGuessError(false);
+    saveRun({ ...emptyDailyRun, attempt });
+  }, [attempt, saveRun]);
 
   if (phase === "complete") {
     return (
@@ -94,7 +129,7 @@ export default function GameEngine({ puzzle, mode }: Props) {
         <Header title={puzzle.title} score={totalScore} roundIndex={roundIndex} total={puzzle.rounds.length} />
         <div className="flex-1 overflow-y-auto">
           <div className="flex items-center justify-center min-h-full p-4">
-            <ShareCard results={results} totalScore={totalScore} mode={mode} title={puzzle.title} puzzleDate={"puzzleDate" in puzzle ? puzzle.puzzleDate : undefined} onRestart={handleRestart} />
+            <ShareCard results={results} totalScore={totalScore} mode={mode} title={puzzle.title} puzzleDate={"puzzleDate" in puzzle ? puzzle.puzzleDate : undefined} attempt={storageKey ? attempt : undefined} onRestart={handleRestart} />
           </div>
         </div>
       </div>
@@ -115,7 +150,7 @@ export default function GameEngine({ puzzle, mode }: Props) {
         <div className="flex-1 md:flex-1 relative min-h-0">
           <Map3D
             round={currentRound}
-            phase={phase as "guessing" | "result" | "idle" | "complete"}
+            phase={phase}
             onGuess={handleGuess}
             guessPin={guessPin}
             boundary={phase === "result" ? boundary : null}

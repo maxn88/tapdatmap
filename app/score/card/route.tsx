@@ -16,7 +16,10 @@ export function GET(req:Request) {
           <div style={{display:"flex",alignItems:"center",fontSize:34,fontWeight:700,gap:14}}>
             <div style={{display:"flex",justifyContent:"center",alignItems:"center",width:48,height:48,borderRadius:12,background:"#f9ce59",color:"#152039"}}><svg width="25" height="29" viewBox="0 0 24 28"><path d="M12 1a10 10 0 0 0-10 10c0 7 10 16 10 16s10-9 10-16A10 10 0 0 0 12 1z" fill="#152039"/><circle cx="12" cy="11" r="3.5" fill="#f9ce59"/></svg></div>TapDatMap
           </div>
-          <div style={{display:"flex",fontSize:22,fontWeight:700,color:"#b9c7d8"}}>{s.date}</div>
+          <div style={{display:"flex",flexDirection:"column",alignItems:"flex-end",fontSize:22,fontWeight:700,color:"#b9c7d8"}}>
+            <span>{s.date}</span>
+            {s.attempt && <span style={{fontSize:19,fontWeight:500}}>Attempt #{s.attempt}</span>}
+          </div>
         </div>
         <div style={{display:"flex",fontSize:21,fontWeight:700,color:"#b9c7d8",marginTop:30}}>{s.title.toUpperCase()} · {s.tiles.length} ROUNDS</div>
         <div style={{display:"flex",alignItems:"baseline",marginTop:3,fontSize:100,fontWeight:700,color:"#ffffff"}}>

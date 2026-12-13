@@ -5,7 +5,7 @@ type DistanceRow = { distanceMiles: number };
 // Just above half the Earth’s circumference; rejects impossible client input.
 const MAX_SHARE_DISTANCE_MILES = 12_500;
 
-export function scoreSharePath(results: DistanceRow[], puzzleDate?: string, title?: string): string {
+export function scoreSharePath(results: DistanceRow[], puzzleDate?: string, title?: string, attempt?: number): string {
   const date = puzzleDate ?? new Intl.DateTimeFormat("en-CA", {
     timeZone: SCORE_TIME_ZONE, year:"numeric", month:"2-digit", day:"2-digit",
   }).format(new Date());
@@ -15,13 +15,19 @@ export function scoreSharePath(results: DistanceRow[], puzzleDate?: string, titl
     v:"2",
     m:results.map(r=>String(r.distanceMiles)).join(","),
   });
-  if (puzzle && puzzleDate) q.set("p",puzzle);
+  if (puzzle && puzzleDate) {
+    q.set("p",puzzle);
+    if (attempt !== undefined && validAttempt(String(attempt))) q.set("a",String(attempt));
+  }
   return "/score?"+q.toString();
 }
+
+const validAttempt = (raw: string) => /^[1-9]\d{0,5}$/.test(raw);
 
 export function parseScoreShare(q: URLSearchParams): ScoreImage | null {
   const raw = q.get("m"), d = q.get("d"), p = q.get("p"), v = q.get("v");
   if (v !== null && v !== "2") return null;
+  const a = q.get("a");
   const legacy = v === null;
   const maxDistance = legacy ? ZERO_SCORE_MILES : MAX_SHARE_DISTANCE_MILES;
   if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d) || new Date(d+"T00:00:00Z").toJSON()?.slice(0,10)!==d ||
@@ -32,11 +38,11 @@ export function parseScoreShare(q: URLSearchParams): ScoreImage | null {
     const distanceMiles=Number(value);
     return {distanceMiles,roundNumber:i+1,score:calculateRoundScore(distanceMiles),distanceCapped:legacy && distanceMiles===ZERO_SCORE_MILES};
   });
-  return {title:p?"Daily Puzzle #"+p:"Quiz",date:scoreDate(d),totalScore:tiles.reduce((s,x)=>s+x.score,0),tiles};
+  return {title:p?"Daily Puzzle #"+p:"Quiz",date:scoreDate(d),attempt:!legacy && p && a && validAttempt(a) ? Number(a) : undefined,totalScore:tiles.reduce((s,x)=>s+x.score,0),tiles};
 }
 
 export function scoreSearchParams(input:Record<string,string|string[]|undefined>): URLSearchParams {
   const q=new URLSearchParams;
-  for (const k of ["d","m","p","v"]){const v=input[k];if(typeof v==="string")q.set(k,v);}
+  for (const k of ["d","m","p","v","a"]){const v=input[k];if(typeof v==="string")q.set(k,v);}
   return q;
 }

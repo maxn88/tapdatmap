@@ -1,7 +1,7 @@
 import { maxPossibleScore, scoreHue, SCORE_TIME_ZONE } from "./scoring";
 
 interface ScoreTile { roundNumber: number; score: number; distanceMiles: number; distanceCapped?: boolean }
-export interface ScoreImage { title: string; date: string; totalScore: number; tiles: ScoreTile[] }
+export interface ScoreImage { title: string; date: string; attempt?: number; totalScore: number; tiles: ScoreTile[] }
 
 export function scoreDate(puzzleDate?: string) {
   if (puzzleDate && /^\d{4}-\d{2}-\d{2}$/.test(puzzleDate)) {
@@ -18,7 +18,7 @@ export function tileDistance(miles: number, distanceCapped = false) {
   return `${Math.round(miles).toLocaleString("en-US")} mi`;
 }
 
-export function drawScoreImage(canvas: HTMLCanvasElement, { title, date, totalScore, tiles }: ScoreImage) {
+export function drawScoreImage(canvas: HTMLCanvasElement, { title, date, attempt, totalScore, tiles }: ScoreImage) {
   const rows = Math.max(1, Math.ceil(tiles.length / 5));
   canvas.width=1080; canvas.height=632+(rows-1)*164;
   const c=canvas.getContext("2d");
@@ -43,6 +43,7 @@ export function drawScoreImage(canvas: HTMLCanvasElement, { title, date, totalSc
   c.beginPath();c.arc(88,83,3,0,Math.PI*2);c.fillStyle="#f9ce59";c.fill();
   text(126,70,"TapDatMap",34,"#e9eff8",true);
   text(1015,80,date,22,"#b9c7d8",true,true);
+  if (attempt) text(1015,109,`Attempt #${attempt}`,19,"#b9c7d8",false,true);
   const heading=`${title.toUpperCase()}  •  ${tiles.length} ROUNDS`;
   text(64,152,heading.length>65 ? heading.slice(0,62)+"…" : heading,21,"#b9c7d8",true);
   const total=fmt(totalScore);

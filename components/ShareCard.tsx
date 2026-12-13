@@ -12,10 +12,11 @@ interface Props {
   mode: "daily" | "quiz";
   title: string;
   puzzleDate?: string;
+  attempt?: number;
   onRestart: () => void;
 }
 
-export default function ShareCard({ results, totalScore, mode, title, puzzleDate, onRestart }: Props) {
+export default function ShareCard({ results, totalScore, mode, title, puzzleDate, attempt, onRestart }: Props) {
   const max = maxPossibleScore(results.length);
   const label = scoreLabel(totalScore, results.length);
   const pct = max ? Math.round(totalScore / max * 100) : 0;
@@ -26,7 +27,7 @@ export default function ShareCard({ results, totalScore, mode, title, puzzleDate
   useEffect(()=>{
     let stale=false;
     let objectUrl:string | undefined;
-    createScoreImage({title:mode==="daily" ? "Daily "+title : title, date, totalScore, tiles:results}).then(file=>{
+    createScoreImage({title:mode==="daily" ? "Daily "+title : title, date, attempt, totalScore, tiles:results}).then(file=>{
       if(stale)return;
       objectUrl=URL.createObjectURL(file);
       setImage({file,url:objectUrl});
@@ -34,10 +35,10 @@ export default function ShareCard({ results, totalScore, mode, title, puzzleDate
       if(!stale)setNotice("Couldn’t make a share image on this device.");
     });
     return ()=>{stale=true;if(objectUrl)URL.revokeObjectURL(objectUrl);};
-  },[date,mode,results,title,totalScore]);
+  },[attempt,date,mode,results,title,totalScore]);
 
   async function handleShare() {
-    const url = new URL(scoreSharePath(results,puzzleDate,title), window.location.origin).href;
+    const url = new URL(scoreSharePath(results,puzzleDate,title,attempt), window.location.origin).href;
     if (navigator.share) {
       try {
         await navigator.share({title:"TapDatMap Score",url});
@@ -62,7 +63,7 @@ export default function ShareCard({ results, totalScore, mode, title, puzzleDate
           Tap<span className="text-yellow-400">Dat</span>Map
         </div>
         <div className="text-gray-400 text-sm mt-1">
-          {mode === "daily" ? title : "Quiz Complete"} · {date}
+          {mode === "daily" ? title : "Quiz Complete"} · {date}{attempt ? ` · Attempt #${attempt}` : ""}
         </div>
       </div>
 
@@ -109,14 +110,12 @@ export default function ShareCard({ results, totalScore, mode, title, puzzleDate
         >
           Share Score
         </button>
-        {mode === "quiz" && (
           <button
             onClick={onRestart}
             className="flex-1 py-3 rounded-xl bg-gray-800 hover:bg-gray-700 active:scale-95 transition-all text-white font-bold"
           >
             Play Again
           </button>
-        )}
       </div>
       {image && <a href={image.url} download={image.file.name} className="text-center text-sm font-medium text-yellow-300 underline underline-offset-4">Download PNG</a>}
       <p role="status" className="text-center text-xs text-gray-300">{notice}</p>
