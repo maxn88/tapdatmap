@@ -219,10 +219,6 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
         )}
       </Map>
 
-      <div className="absolute right-2 top-2 z-10 flex flex-wrap justify-end gap-2">
-        {phase === "guessing" && <button type="button" onClick={resetGlobe} className="min-h-11 rounded-lg bg-slate-950/90 px-3 text-xs font-semibold text-white">Recenter U.S.</button>}
-        <button type="button" onClick={()=>setOutline(true)} className="min-h-11 rounded-lg bg-slate-950/90 px-3 text-xs font-semibold text-white">Outline map</button>
-      </div>
       {!loaded && <div className="pointer-events-none absolute inset-0 grid place-items-center text-sm text-slate-200" role="status">Loading globe…</div>}
       {/* Crosshair hint */}
       {phase === "guessing" && (

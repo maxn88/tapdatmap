@@ -3,6 +3,7 @@ import { readFileSync } from "fs";
 import { join } from "path";
 import type { Quiz } from "@/lib/types";
 import GameEngine from "@/components/GameEngine";
+import QuizMenu from "@/components/QuizMenu";
 
 interface Props {
   params: Promise<{ topic: string }>;
@@ -37,8 +38,13 @@ export default async function QuizPage({ params }: Props) {
   if (!quiz) notFound();
 
   return (
-    <main className="fixed inset-0 overflow-hidden pb-[env(safe-area-inset-bottom)] bg-gray-950 text-white">
-      <GameEngine puzzle={quiz} mode="quiz" />
+    <main className="fixed inset-0 grid grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-gray-950 pb-[env(safe-area-inset-bottom)] text-white">
+      <QuizMenu topic={topic} />
+      <div className="relative min-h-0 overflow-hidden">
+        <div className="absolute inset-0">
+          <GameEngine puzzle={quiz} mode="quiz" />
+        </div>
+      </div>
     </main>
   );
 }
