@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { createScoreImage, scoreDate, tileDistance } from "@/lib/score-image";
+import { useState } from "react";
+import { scoreDate, tileDistance } from "@/lib/score-image";
 import { levelLabel, type DailyLevel } from "@/lib/difficulty";
 import { scoreSharePath } from "@/lib/share-score";
 import type { GuessResult } from "@/lib/types";
@@ -23,22 +23,8 @@ export default function ShareCard({ results, totalScore, mode, title, puzzleDate
   const label = scoreLabel(totalScore, results.length);
   const pct = max ? Math.round(totalScore / max * 100) : 0;
   const date = scoreDate(puzzleDate);
-  const heading = (mode === "daily" ? title : "Quiz Complete") + (difficulty ? " · " + levelLabel[difficulty] : "");
-  const [image,setImage]=useState<{file:File,url:string} | null>(null);
+  const heading = mode === "daily" ? levelLabel[difficulty ?? "medium"] : "Quiz Complete";
   const [notice,setNotice]=useState("");
-
-  useEffect(()=>{
-    let stale=false;
-    let objectUrl:string | undefined;
-    createScoreImage({title:mode==="daily" ? "Daily "+heading : title, date, attempt, totalScore, tiles:results}).then(file=>{
-      if(stale)return;
-      objectUrl=URL.createObjectURL(file);
-      setImage({file,url:objectUrl});
-    }).catch(()=>{
-      if(!stale)setNotice("Couldn’t make a share image on this device.");
-    });
-    return ()=>{stale=true;if(objectUrl)URL.revokeObjectURL(objectUrl);};
-  },[attempt,date,heading,mode,results,title,totalScore]);
 
   async function handleShare() {
     const url = new URL(scoreSharePath(results,puzzleDate,title,attempt,difficulty), window.location.origin).href;
@@ -120,7 +106,6 @@ export default function ShareCard({ results, totalScore, mode, title, puzzleDate
             Play Again
           </button>
       </div>
-      {image && <a href={image.url} download={image.file.name} className="text-center text-sm font-medium text-yellow-300 underline underline-offset-4">Download PNG</a>}
       <p role="status" className="text-center text-xs text-gray-300">{notice}</p>
     </div>
   );

@@ -28,6 +28,10 @@ for (const [day, original] of Object.entries(archive)) {
     assert.equal(new Set(puzzle.rounds.map(r => r.id)).size, 5);
     if (i===0) assert.deepEqual(puzzle.rounds.map(r=>r.type), ["state","city","city","landmark","landmark"]);
     for (const r of puzzle.rounds) {
+      if (i===2) {
+        const name = r.answer.split(",")[0].replace(/^The /i, "");
+        assert.ok(!r.clue.toLowerCase().includes(name.toLowerCase()), r.answer + " is given away by its clue");
+      }
       if (i===0) {
         assert(r.clue.startsWith("Find "));
         if(r.type!=="landmark") assert(ids[(r.type==="state"?"state:":"place:")+r.answer]);
@@ -38,7 +42,12 @@ for (const [day, original] of Object.entries(archive)) {
     const parsed=parseScoreShare(scoreSearchParams(Object.fromEntries(share.searchParams)));
     assert.equal(parsed.totalScore,4920);
     assert.equal(parsed.attempt,2);
-    assert.ok(parsed.title.toLowerCase().endsWith(" · "+levels[i]));
+    assert.equal(parsed.title.toLowerCase(), "daily challenge · "+levels[i]);
+    assert.equal(share.searchParams.get("p"), String(original.puzzleNumber));
   }
 }
 console.log("Every archived date: five distinct targets per level, no answer repeats within a day, Medium unchanged, independent saves and level-labeled scorecards.");
+
+const dec13Hard = getDailyPuzzle(new Date("2026-12-13T18:00:00Z"), "hard");
+const sign = dec13Hard.rounds.find(r => r.answer.startsWith("Hollywood Sign"));
+assert(sign && !/Hollywood|Los Angeles/i.test(sign.clue));

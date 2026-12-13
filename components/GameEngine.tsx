@@ -126,7 +126,7 @@ function Game({ puzzle, mode, storageKey }: Props & { storageKey?: string }) {
   if (phase === "complete") {
     return (
       <div className="flex h-full min-h-0 flex-col bg-gray-950">
-        <Header title={puzzle.title} score={totalScore} roundIndex={roundIndex} total={puzzle.rounds.length} />
+        <Header title={mode === "daily" ? undefined : puzzle.title} score={totalScore} roundIndex={roundIndex} total={puzzle.rounds.length} />
         <div className="flex-1 overflow-y-auto">
           <div className="flex items-center justify-center min-h-full p-4">
             <ShareCard results={results} totalScore={totalScore} mode={mode} title={puzzle.title} puzzleDate={"puzzleDate" in puzzle ? puzzle.puzzleDate : undefined} attempt={storageKey ? attempt : undefined} difficulty={mode === "daily" && "puzzleNumber" in puzzle ? puzzle.difficulty ?? "medium" : undefined} onRestart={handleRestart} />
@@ -139,7 +139,7 @@ function Game({ puzzle, mode, storageKey }: Props & { storageKey?: string }) {
   return (
     <div className="flex h-full min-h-0 flex-col bg-gray-950">
       <Header
-        title={puzzle.title}
+        title={mode === "daily" ? undefined : puzzle.title}
         score={totalScore}
         roundIndex={roundIndex}
         total={puzzle.rounds.length}
@@ -190,7 +190,7 @@ function Header({
   roundIndex,
   total,
 }: {
-  title: string;
+  title?: string;
   score: number;
   roundIndex: number;
   total: number;
@@ -201,7 +201,7 @@ function Header({
         <span className="text-base font-black tracking-tight text-white">
           Tap<span className="text-yellow-400">Dat</span>Map
         </span>
-        <span className="text-xs text-gray-400">{title}</span>
+        {title && <span className="text-xs text-gray-400">{title}</span>}
       </div>
       <div className="flex items-center gap-6">
         <div className="flex gap-1.5" aria-label={`Round ${roundIndex+1} of ${total}`}>

@@ -52,7 +52,11 @@ const withClues = (pool: Record<string, string>, idBase: number) =>
 const easyCities = withClues(clues.easy, 100).map(r => ({ ...r, type: "city" as const }));
 const easyStates = withClues(clues.easyStates, 200);
 const easyLandmarks = withClues(clues.easyLandmarks, 300);
-const hardRounds = clues.hard.map(knownRound);
+const hardRounds = clues.hard.map(answer => {
+  const clue = (clues.hardClues as Record<string, string>)[answer];
+  if (!clue) throw new Error("Hard Daily landmark has no dedicated clue: " + answer);
+  return { ...knownRound(answer), clue };
+});
 const sameArea = (a: Round, b: Round) => Math.abs(a.lat - b.lat) < 0.3 && Math.abs(a.lng - b.lng) < 0.36;
 function pickRounds(pool: Round[], index: number, excluded: Round[], count = 5, stableIds = false) {
   const offset = ((index * count) % pool.length + pool.length) % pool.length;
