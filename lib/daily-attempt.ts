@@ -1,3 +1,4 @@
+import type { DailyLevel } from "./difficulty";
 import type { GuessResult, Round } from "./types";
 
 export type DailyRun = {
@@ -8,8 +9,8 @@ export type DailyRun = {
 
 export const emptyDailyRun: DailyRun = { attempt: 0, phase: "guessing", results: [] };
 
-export function dailyAttemptKey(date: string, number: number) {
-  return `tapdatmap:daily:v1:${date}:${number}`;
+export function dailyAttemptKey(date: string, number: number, difficulty: DailyLevel = "medium") {
+  return `tapdatmap:daily:v1:${date}:${number}` + (difficulty === "medium" ? "" : ":" + difficulty);
 }
 
 export function readDailyRun(raw: string | null, rounds: Round[]): DailyRun {

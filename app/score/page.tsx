@@ -1,3 +1,4 @@
+import { dailyLevelPath, isDailyLevel } from "@/lib/difficulty";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
@@ -32,15 +33,17 @@ export default async function ScorePage({searchParams}:Props) {
   const q=scoreSearchParams(await searchParams);
   const s=parseScoreShare(q);
   if(!s)notFound();
+  const level=q.get("l");
+  const playHref=isDailyLevel(level)?dailyLevelPath(level):"/";
   return (
     <main className="min-h-dvh overflow-y-auto bg-gray-950 px-4 py-6 text-slate-100">
       <div className="mx-auto flex max-w-2xl flex-col gap-5">
-        <Link href="/" className="block rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yellow-400">
+        <Link href={playHref} className="block rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yellow-400">
           {/* This is a self-rendered OG PNG. The preview itself links to the game. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img alt={`${s.title}, ${s.date}.${s.attempt ? ` Attempt #${s.attempt}.` : ""} ${s.totalScore.toLocaleString("en-US")} out of ${maxPossibleScore(s.tiles.length).toLocaleString("en-US")} points. Play TapDatMap.`} width={1080} height={632} src={"/score/card?"+q.toString()} className="h-auto w-full rounded-3xl"/>
         </Link>
-        <Link href="/" className="rounded-2xl bg-yellow-400 px-5 py-3 text-center font-bold text-slate-950">Play TapDatMap →</Link>
+        <Link href={playHref} className="rounded-2xl bg-yellow-400 px-5 py-3 text-center font-bold text-slate-950">Play TapDatMap →</Link>
       </div>
     </main>
   );

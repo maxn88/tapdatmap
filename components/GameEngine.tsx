@@ -31,7 +31,7 @@ export default function GameEngine(props: Props) {
   const hydrated = useSyncExternalStore(subscribe, clientReady, serverReady);
   const { puzzle, mode } = props;
   const storageKey = mode === "daily" && "puzzleNumber" in puzzle && puzzle.puzzleDate
-    ? dailyAttemptKey(puzzle.puzzleDate, puzzle.puzzleNumber) : undefined;
+    ? dailyAttemptKey(puzzle.puzzleDate, puzzle.puzzleNumber, puzzle.difficulty) : undefined;
   if (storageKey && !hydrated) return <div className="p-4 text-sm text-gray-400">Loading puzzle…</div>;
   return <Game key={storageKey ?? puzzle.title} {...props} storageKey={storageKey} />;
 }
@@ -129,7 +129,7 @@ function Game({ puzzle, mode, storageKey }: Props & { storageKey?: string }) {
         <Header title={puzzle.title} score={totalScore} roundIndex={roundIndex} total={puzzle.rounds.length} />
         <div className="flex-1 overflow-y-auto">
           <div className="flex items-center justify-center min-h-full p-4">
-            <ShareCard results={results} totalScore={totalScore} mode={mode} title={puzzle.title} puzzleDate={"puzzleDate" in puzzle ? puzzle.puzzleDate : undefined} attempt={storageKey ? attempt : undefined} onRestart={handleRestart} />
+            <ShareCard results={results} totalScore={totalScore} mode={mode} title={puzzle.title} puzzleDate={"puzzleDate" in puzzle ? puzzle.puzzleDate : undefined} attempt={storageKey ? attempt : undefined} difficulty={mode === "daily" && "puzzleNumber" in puzzle ? puzzle.difficulty ?? "medium" : undefined} onRestart={handleRestart} />
           </div>
         </div>
       </div>
