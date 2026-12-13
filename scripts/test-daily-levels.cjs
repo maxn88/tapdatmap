@@ -25,9 +25,13 @@ for (const [day, original] of Object.entries(archive)) {
   assert.equal(new Set(keys).size, 3);
   assert.equal(keys[1], "tapdatmap:daily:v1:" + day + ":" + original.puzzleNumber);
   for (const [i, puzzle] of puzzles.entries()) {
-    assert.deepEqual(puzzle.rounds.map(r => r.id), [1, 2, 3, 4, 5]);
+    assert.equal(new Set(puzzle.rounds.map(r => r.id)).size, 5);
+    if (i===0) assert.deepEqual(puzzle.rounds.map(r=>r.type), ["state","city","city","landmark","landmark"]);
     for (const r of puzzle.rounds) {
-      if (i===0) assert(ids["place:"+r.answer] && r.clue.startsWith("Find "));
+      if (i===0) {
+        assert(r.clue.startsWith("Find "));
+        if(r.type!=="landmark") assert(ids[(r.type==="state"?"state:":"place:")+r.answer]);
+      }
       if (i===2) assert.equal(r.type,"landmark");
     }
     const share=new URL(scoreSharePath(puzzle.rounds.map(()=>({distanceMiles:8})),day,puzzle.title,2,levels[i]),"https://www.tapdatmap.com");
