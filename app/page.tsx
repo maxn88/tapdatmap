@@ -1,15 +1,19 @@
 export const revalidate = 0; // never cache — puzzle must be fresh each request
 
+import Link from "next/link";
+import { dailyLevelPath, dailyLevels, isDailyLevel, levelLabel } from "@/lib/difficulty";
 import { Suspense } from "react";
 import GameEngine from "@/components/GameEngine";
 import QuizMenu from "@/components/QuizMenu";
 import { getDailyPuzzle } from "@/lib/puzzles";
 
-export default function HomePage() {
-  const puzzle = getDailyPuzzle();
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ level?: string | string[] }> }) {
+  const { level } = await searchParams;
+  const selected = isDailyLevel(level) ? level : "medium";
+  const puzzle = getDailyPuzzle(new Date(), selected);
 
   return (
-    <main className="fixed inset-0 grid grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-gray-950 pb-[env(safe-area-inset-bottom)] text-white">
+    <main className="fixed inset-0 grid grid-rows-[auto_auto_minmax(0,1fr)] overflow-hidden bg-gray-950 pb-[env(safe-area-inset-bottom)] text-white">
       <details className="relative z-30 shrink-0 border-b border-white/10 bg-gray-950">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">
           <span>Daily challenge</span>
@@ -19,6 +23,16 @@ export default function HomePage() {
           <QuizMenu />
         </nav>
       </details>
+
+      <nav aria-label="Daily difficulty" className="z-20 flex items-center gap-2 border-b border-gray-800 bg-gray-950 px-4 py-1">
+        <span className="mr-1 text-xs text-gray-400">Difficulty</span>
+        {dailyLevels.map(level => (
+          <Link key={level} href={dailyLevelPath(level)} scroll={false} aria-current={selected === level ? "page" : undefined}
+            className={`rounded-lg px-3 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-yellow-300 ${selected === level ? "bg-yellow-400 text-gray-950" : "bg-gray-900 text-gray-200 hover:bg-gray-800"}`}>
+            {levelLabel[level]}
+          </Link>
+        ))}
+      </nav>
 
       {/* Game */}
       <div className="relative min-h-0 overflow-hidden">

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createScoreImage, scoreDate, tileDistance } from "@/lib/score-image";
+import { levelLabel, type DailyLevel } from "@/lib/difficulty";
 import { scoreSharePath } from "@/lib/share-score";
 import type { GuessResult } from "@/lib/types";
 import { scoreLabel, maxPossibleScore, scoreHue } from "@/lib/scoring";
@@ -13,21 +14,23 @@ interface Props {
   title: string;
   puzzleDate?: string;
   attempt?: number;
+  difficulty?: DailyLevel;
   onRestart: () => void;
 }
 
-export default function ShareCard({ results, totalScore, mode, title, puzzleDate, attempt, onRestart }: Props) {
+export default function ShareCard({ results, totalScore, mode, title, puzzleDate, attempt, difficulty, onRestart }: Props) {
   const max = maxPossibleScore(results.length);
   const label = scoreLabel(totalScore, results.length);
   const pct = max ? Math.round(totalScore / max * 100) : 0;
   const date = scoreDate(puzzleDate);
+  const heading = (mode === "daily" ? title : "Quiz Complete") + (difficulty ? " · " + levelLabel[difficulty] : "");
   const [image,setImage]=useState<{file:File,url:string} | null>(null);
   const [notice,setNotice]=useState("");
 
   useEffect(()=>{
     let stale=false;
     let objectUrl:string | undefined;
-    createScoreImage({title:mode==="daily" ? "Daily "+title : title, date, attempt, totalScore, tiles:results}).then(file=>{
+    createScoreImage({title:mode==="daily" ? "Daily "+heading : title, date, attempt, totalScore, tiles:results}).then(file=>{
       if(stale)return;
       objectUrl=URL.createObjectURL(file);
       setImage({file,url:objectUrl});
@@ -35,10 +38,10 @@ export default function ShareCard({ results, totalScore, mode, title, puzzleDate
       if(!stale)setNotice("Couldn’t make a share image on this device.");
     });
     return ()=>{stale=true;if(objectUrl)URL.revokeObjectURL(objectUrl);};
-  },[attempt,date,mode,results,title,totalScore]);
+  },[attempt,date,heading,mode,results,title,totalScore]);
 
   async function handleShare() {
-    const url = new URL(scoreSharePath(results,puzzleDate,title,attempt), window.location.origin).href;
+    const url = new URL(scoreSharePath(results,puzzleDate,title,attempt,difficulty), window.location.origin).href;
     if (navigator.share) {
       try {
         await navigator.share({title:"TapDatMap Score",url});
@@ -63,7 +66,7 @@ export default function ShareCard({ results, totalScore, mode, title, puzzleDate
           Tap<span className="text-yellow-400">Dat</span>Map
         </div>
         <div className="text-gray-400 text-sm mt-1">
-          {mode === "daily" ? title : "Quiz Complete"} · {date}{attempt ? ` · Attempt #${attempt}` : ""}
+          {heading} · {date}{attempt ? ` · Attempt #${attempt}` : ""}
         </div>
       </div>
 

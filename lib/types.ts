@@ -1,3 +1,5 @@
+import type { DailyLevel } from "./difficulty";
+
 export type RoundType = "city" | "landmark" | "national_park" | "county" | "state_capital" | "state" | "capital" | "monument" | "university";
 
 export interface Round {
@@ -14,6 +16,7 @@ export interface Round {
 export interface Puzzle {
   puzzleNumber: number;
   puzzleDate?: string;
+  difficulty?: DailyLevel;
   title: string;
   rounds: Round[];
 }
