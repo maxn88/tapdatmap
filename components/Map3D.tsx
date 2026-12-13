@@ -36,12 +36,22 @@ const GLOBE_STYLE: StyleSpecification = {
       type: "raster", tileSize: 256, minzoom: 3, maxzoom: 8,
       tiles: ["https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg"],
     },
+    aerial: {
+      type: "raster", tileSize: 256, minzoom: 10, maxzoom: 16,
+      tiles: ["https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}?blankTile=false"],
+      attribution: '<a href="https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer" target="_blank" rel="noopener noreferrer">USDA / USGS The National Map: Orthoimagery</a>',
+    },
   },
   layers: [{ id: "earth-imagery", type: "raster", source: "earth", paint: {
     "raster-fade-duration": 150, "raster-contrast": 0.08, "raster-saturation": -0.12,
   } }, { id: "earth-detail", type: "raster", source: "detail", minzoom: 2.75, paint: {
     "raster-fade-duration": 150, "raster-contrast": 0.08, "raster-saturation": -0.12,
-  } }],
+  } }, { id: "aerial-detail", type: "raster", source: "aerial", minzoom: 9,
+    paint: {
+      "raster-opacity": ["interpolate", ["linear"], ["zoom"], 9, 0, 10.5, 1],
+      "raster-fade-duration": 200,
+    },
+  }],
 };
 
 interface GuessPin {
@@ -143,7 +153,7 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
           bearing: 0,
         }}
         minZoom={-0.1}
-        maxZoom={12}
+        maxZoom={15}
         mapStyle={GLOBE_STYLE}
         dragRotate={false}
         touchPitch={false}
