@@ -15,8 +15,13 @@ import type { Boundary } from "@/lib/boundaries";
 import type { Round } from "@/lib/types";
 import OutlineMap from "./OutlineMap";
 
-const HOME_CENTER: [number, number] = [-103, 38];
-const defaultZoom = () => (typeof window !== "undefined" && window.innerWidth < 768 ? 0.8 : 1.35);
+const HOME_CENTER: [number, number] = [-100, 38];
+const HOME_ZOOM = 1.1;
+function homeZoom(frame: HTMLDivElement | null) {
+  if (!frame) return HOME_ZOOM;
+  const side = Math.min(frame.clientWidth, frame.clientHeight);
+  return side > 0 ? Math.max(0.25, Math.min(2.7, HOME_ZOOM + Math.log2(side / 393))) : HOME_ZOOM;
+}
 const GLOBE_STYLE: StyleSpecification = {
   version: 8,
   projection: { type: "globe" },
@@ -59,25 +64,11 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
   const satelliteReady = useRef(false);
   const [outline, setOutline] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  const [states, setStates] = useState<GeoJSON.FeatureCollection | null>(null);
   useEffect(() => {
     if (outline) return;
     const timer = setTimeout(() => { if (!satelliteReady.current) setOutline(true); }, 16000);
     return () => clearTimeout(timer);
   }, [outline]);
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/map-outline.json", { signal: controller.signal })
-      .then(r => { if (!r.ok) throw new Error("State outlines unavailable"); return r.json(); })
-      .then((data: Record<string, GeoJSON.Position[][][]>) => {
-        if (controller.signal.aborted) return;
-        setStates({ type: "FeatureCollection", features: Object.entries(data).map(([id, coordinates]) => ({
-          type: "Feature", properties: { id }, geometry: { type: "MultiPolygon", coordinates },
-        })) });
-      }).catch(() => { /* Imagery remains playable without state outlines. */ });
-    return () => controller.abort();
-  }, []);
-
   useEffect(() => {
     if (outline || !mapFrame.current || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(() => mapRef.current?.resize());
@@ -87,7 +78,7 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
 
   const resetGlobe = useCallback(() => {
     mapRef.current?.flyTo({
-      center: HOME_CENTER, zoom: defaultZoom(), pitch: 0, bearing: 0, duration: 650,
+      center: HOME_CENTER, zoom: homeZoom(mapFrame.current), pitch: 0, bearing: 0, duration: 650,
     });
   }, []);
 
@@ -147,7 +138,7 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
         initialViewState={{
           longitude: HOME_CENTER[0],
           latitude: HOME_CENTER[1],
-          zoom: defaultZoom(),
+          zoom: HOME_ZOOM,
           pitch: 0,
           bearing: 0,
         }}
@@ -159,6 +150,7 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
         maxPitch={0}
         cursor={phase === "guessing" ? "crosshair" : "default"}
         onLoad={(event) => {
+          if (phase === "guessing") event.target.jumpTo({ center: HOME_CENTER, zoom: homeZoom(mapFrame.current) });
           satelliteReady.current = true;
           setLoaded(true);
           event.target.touchZoomRotate?.disableRotation();
@@ -170,12 +162,6 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
         onClick={handleClick}
         style={{ width: "100%", height: "100%" }}
       >
-        {states && <Source id="us-outlines" type="geojson" data={states}>
-          <Layer id="us-state-lines" type="line" paint={{
-            "line-color": "#dfebff", "line-opacity": ["interpolate", ["linear"], ["zoom"], 0, 0.18, 4, 0.53, 9, 0.76],
-            "line-width": ["interpolate", ["linear"], ["zoom"], 0, 0.6, 8, 1.4],
-          }} />
-        </Source>}
         {phase === "result" && boundary && (
           <Source id="answer-boundary" type="geojson" data={boundary}>
             <Layer id="answer-fill" type="fill" paint={{ "fill-color": "#22c55e", "fill-opacity": 0.2 }} />

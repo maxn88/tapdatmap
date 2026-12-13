@@ -147,7 +147,7 @@ function Game({ puzzle, mode, storageKey }: Props & { storageKey?: string }) {
 
       <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
         {/* Map — takes all remaining space on mobile */}
-        <div className="flex-1 md:flex-1 relative min-h-0">
+        <div className="flex-1 md:flex-1 relative min-h-0 min-w-0">
           <Map3D
             round={currentRound}
             phase={phase}
