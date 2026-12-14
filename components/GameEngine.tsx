@@ -6,7 +6,7 @@ import type { Puzzle, Quiz, GuessResult } from "@/lib/types";
 import { distanceMiles } from "@/lib/geo";
 import { loadBoundary, scoreBoundary, type Boundary } from "@/lib/boundaries";
 import { dailyAttemptKey, emptyDailyRun, readDailyRun, recordDailyGuess, type DailyRun } from "@/lib/daily-attempt";
-import { calculateRoundScore } from "@/lib/scoring";
+import { calculateRoundScore, scoreHue } from "@/lib/scoring";
 import RoundResult from "./RoundResult";
 import ShareCard from "./ShareCard";
 import CluePanel from "./CluePanel";
@@ -126,7 +126,7 @@ function Game({ puzzle, mode, storageKey }: Props & { storageKey?: string }) {
   if (phase === "complete") {
     return (
       <div className="flex h-full min-h-0 flex-col bg-gray-950">
-        <Header title={mode === "daily" ? undefined : puzzle.title} score={totalScore} roundIndex={roundIndex} total={puzzle.rounds.length} />
+        <Header title={mode === "daily" ? undefined : puzzle.title} score={totalScore} results={results} roundIndex={roundIndex} total={puzzle.rounds.length} />
         <div className="flex-1 overflow-y-auto">
           <div className="flex items-center justify-center min-h-full p-4">
             <ShareCard results={results} totalScore={totalScore} mode={mode} title={puzzle.title} puzzleDate={"puzzleDate" in puzzle ? puzzle.puzzleDate : undefined} attempt={storageKey ? attempt : undefined} difficulty={mode === "daily" && "puzzleNumber" in puzzle ? puzzle.difficulty ?? "medium" : undefined} onRestart={handleRestart} />
@@ -141,6 +141,7 @@ function Game({ puzzle, mode, storageKey }: Props & { storageKey?: string }) {
       <Header
         title={mode === "daily" ? undefined : puzzle.title}
         score={totalScore}
+        results={results}
         roundIndex={roundIndex}
         total={puzzle.rounds.length}
       />
@@ -187,11 +188,13 @@ function Game({ puzzle, mode, storageKey }: Props & { storageKey?: string }) {
 function Header({
   title,
   score,
+  results,
   roundIndex,
   total,
 }: {
   title?: string;
   score: number;
+  results: readonly GuessResult[];
   roundIndex: number;
   total: number;
 }) {
@@ -205,18 +208,19 @@ function Header({
       </div>
       <div className="flex items-center gap-6">
         <div className="flex gap-1.5" aria-label={`Round ${roundIndex+1} of ${total}`}>
-          {Array.from({ length: total }).map((_, i) => (
-            <div
-              key={i}
-              className={`w-2 h-2 rounded-full transition-colors ${
-                i < roundIndex
-                  ? "bg-green-400"
-                  : i === roundIndex
-                  ? "bg-yellow-400"
-                  : "bg-gray-700"
-              }`}
-            />
-          ))}
+          {Array.from({ length: total }, (_, i) => {
+            const result = results[i];
+            const active = !result && i === roundIndex;
+            return (
+              <div
+                key={i}
+                role="img"
+                aria-label={`Round ${i + 1}: ${result ? `${result.score} points` : active ? "current" : "not played"}`}
+                className={`w-2 h-2 rounded-full transition-colors ${active ? "bg-yellow-400" : "bg-gray-700"}`}
+                style={result ? { backgroundColor: `hsl(${scoreHue(result.score)} 85% 67%)` } : undefined}
+              />
+            );
+          })}
         </div>
         <div className="text-white font-bold tabular-nums">
           {score.toLocaleString()} <span className="text-gray-400 font-normal text-sm">pts</span>
