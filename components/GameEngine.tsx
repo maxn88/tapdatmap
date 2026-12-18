@@ -11,7 +11,6 @@ import RoundResult from "./RoundResult";
 import ShareCard from "./ShareCard";
 import CluePanel from "./CluePanel";
 
-const OutlineMap = dynamic(() => import("./OutlineMap"), { ssr: false });
 const Map3D = dynamic(() => import("./Map3D"), { ssr: false });
 
 interface Props {
@@ -151,24 +150,15 @@ function Game({ puzzle, mode, storageKey }: Props & { storageKey?: string }) {
       <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
         {/* Map — takes all remaining space on mobile */}
         <div className="flex-1 md:flex-1 relative min-h-0 min-w-0">
-          {isEasyStates ? (
-            <OutlineMap
-              round={currentRound}
-              phase={phase}
-              onGuess={handleGuess}
-              guessPin={guessPin}
-              boundary={phase === "result" ? boundary : null}
-              boundaryTarget={boundaryTarget}
-              showInsetLabels={false}
-            />
-          ) : <Map3D
+          <Map3D
             round={currentRound}
             phase={phase}
             onGuess={handleGuess}
             guessPin={guessPin}
             boundary={phase === "result" ? boundary : null}
             boundaryTarget={boundaryTarget}
-          />}
+            showStateBorders={isEasyStates}
+          />
         </div>
 
         {/* Panel — fixed compact height on mobile, sidebar on desktop */}
