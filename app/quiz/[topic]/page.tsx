@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { readFileSync } from "fs";
 import { join } from "path";
+import statesEasy from "@/data/quizzes/states-easy.json";
 import type { Quiz } from "@/lib/types";
 import GameEngine from "@/components/GameEngine";
 import QuizMenu from "@/components/QuizMenu";
@@ -22,9 +23,9 @@ function shuffle<T>(arr: T[]): T[] {
 
 function getQuiz(topic: string): Quiz | null {
   try {
-    const filePath = join(process.cwd(), "data", "quizzes", `${topic}.json`);
-    const raw = readFileSync(filePath, "utf-8");
-    const quiz = JSON.parse(raw) as Quiz;
+    const quiz = (topic === "states-easy" ? statesEasy : JSON.parse(
+      readFileSync(join(process.cwd(), "data", "quizzes", `${topic}.json`), "utf-8")
+    )) as Quiz;
     const picked = shuffle(quiz.rounds).slice(0, ROUNDS_PER_GAME).map((r, i) => ({ ...r, id: i + 1 }));
     return { ...quiz, rounds: picked };
   } catch {

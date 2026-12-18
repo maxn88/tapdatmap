@@ -33,9 +33,9 @@ const longitudeBins=(q:Region)=>Array.from({length:5},(_,i)=>q.left+(q.right-q.l
 const latitudeBins=(q:Region)=>Array.from({length:3},(_,i)=>q.low+(q.high-q.low)*(i+1)/4);
 type Props = {
  round:Round|null;phase:string;onGuess:(lat:number,lng:number)=>void;
- guessPin:{lat:number;lng:number}|null;boundary:Boundary|null;boundaryTarget?:XY;
+ guessPin:{lat:number;lng:number}|null;boundary:Boundary|null;boundaryTarget?:XY;showInsetLabels?:boolean;
 };
-export default function OutlineMap({round,phase,onGuess,guessPin,boundary,boundaryTarget}:Props){
+export default function OutlineMap({round,phase,onGuess,guessPin,boundary,boundaryTarget,showInsetLabels=true}:Props){
   const [out,setOut]=useState<Outline|null>(null),[failed,setFailed]=useState(false);
   const [view,setView]=useState<readonly [number,number,number,number]>(full);
   const [retry,setRetry]=useState(0);
@@ -88,7 +88,7 @@ export default function OutlineMap({round,phase,onGuess,guessPin,boundary,bounda
   const ans=round&&regionFor(round.lat,round.lng);
   const size=view[2]/W;
   return <div className="relative flex h-full min-h-0 w-full bg-[#0a192b]">
-    <svg ref={svg} viewBox={view.join(" ")} aria-label="U.S. map. Tap a location to guess, or focus the map and use the arrow keys and Enter."
+    <svg ref={svg} viewBox={view.join(" ")} aria-label={`U.S. ${showInsetLabels ? "map" : "map with state outlines"}. Tap a location to guess, or focus the map and use the arrow keys and Enter.`}
       role="group" tabIndex={0} className="h-full w-full touch-none focus-visible:outline-2 focus-visible:outline-yellow-300"
       style={{cursor:phase==="guessing"?"crosshair":"grab"}}
       onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={()=>{drag.current=null}}
@@ -111,9 +111,9 @@ export default function OutlineMap({round,phase,onGuess,guessPin,boundary,bounda
         {longitudeBins(r).map(l=>{const [x]=proj(r,l,r.low);return <path key={l} d={`M${x},${r.y}v${r.h}`} stroke="#213c53" strokeWidth=".9"/>})}
         {latitudeBins(r).map(l=>{const [,y]=proj(r,r.left,l);return <path key={l} d={`M${r.x},${y}h${r.w}`} stroke="#213c53" strokeWidth=".9"/>})}
         {out&&Object.entries(out).filter(([id])=>r.id==="alaska"?id==="02":r.id==="hawaii"?id==="15":id!=="02"&&id!=="15")
-          .map(([id,coords])=><path key={id} d={pathFor(coords,r)} fill="#314e51" fillRule="evenodd" stroke="#819991" strokeWidth="1.25" vectorEffect="non-scaling-stroke"/>)}
+          .map(([id,coords])=><path key={id} data-state-outline={id} d={pathFor(coords,r)} fill="#314e51" fillRule="evenodd" stroke="#819991" strokeWidth="1.25" vectorEffect="non-scaling-stroke"/>)}
         {revealed&&boundary&&ans?.id===r.id&&<path d={pathFor((boundary.type==="Polygon"?[boundary.coordinates]:boundary.coordinates) as XY[][][],r)} fill="#59e29070" fillRule="evenodd" stroke="#72f0a5" strokeWidth="2.3" vectorEffect="non-scaling-stroke"/>}
-        {r.id!=="contiguous"&&<text x={r.x+10} y={r.y+18} fontSize="13" fontWeight="700" fill="#c3d0dd">{r.id==="alaska"?"ALASKA":"HAWAII"}</text>}
+        {showInsetLabels&&r.id!=="contiguous"&&<text x={r.x+10} y={r.y+18} fontSize="13" fontWeight="700" fill="#c3d0dd">{r.id==="alaska"?"ALASKA":"HAWAII"}</text>}
       </g>)}
       {pGuess&&pTarget&&<line x1={pGuess[0]} y1={pGuess[1]} x2={pTarget[0]} y2={pTarget[1]} stroke="#ffda69" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" strokeWidth="2"/>}
       {pTarget&&<circle cx={pTarget[0]} cy={pTarget[1]} r={7*size} fill="#60e7a0" stroke="#fff" vectorEffect="non-scaling-stroke"/>}
