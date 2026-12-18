@@ -66,9 +66,10 @@ interface Props {
   guessPin: GuessPin | null;
   boundary: Boundary | null;
   boundaryTarget?: [number, number];
+  showStateBorders?: boolean;
 }
 
-export default function Map3D({ round, phase, onGuess, guessPin, boundary, boundaryTarget }: Props) {
+export default function Map3D({ round, phase, onGuess, guessPin, boundary, boundaryTarget, showStateBorders = false }: Props) {
   const mapRef = useRef<MapRef>(null);
   const mapFrame = useRef<HTMLDivElement>(null);
   const satelliteReady = useRef(false);
@@ -132,7 +133,7 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
       : null;
 
   if (outline) return <div className="relative h-full w-full">
-    <OutlineMap round={round} phase={phase} onGuess={onGuess} guessPin={guessPin} boundary={boundary} boundaryTarget={boundaryTarget} />
+    <OutlineMap round={round} phase={phase} onGuess={onGuess} guessPin={guessPin} boundary={boundary} boundaryTarget={boundaryTarget} showInsetLabels={!showStateBorders} />
     <button type="button" className="absolute bottom-2 right-10 z-10 min-h-10 rounded-lg bg-slate-950/90 px-3 text-xs text-white" onClick={() => {
       satelliteReady.current = false;
       setLoaded(false);
@@ -172,6 +173,18 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
         onClick={handleClick}
         style={{ width: "100%", height: "100%" }}
       >
+        {showStateBorders && (
+          <Source id="states-easy-borders" type="geojson" data="/states-outline.geojson">
+            <Layer id="states-easy-border-halo" type="line" layout={{ "line-join": "round" }} paint={{
+              "line-color": "#071321", "line-opacity": 0.8,
+              "line-width": ["interpolate", ["linear"], ["zoom"], 0, 2.2, 4, 3.2, 9, 4.5],
+            }} />
+            <Layer id="states-easy-border-line" type="line" layout={{ "line-join": "round" }} paint={{
+              "line-color": "#f1f6ff", "line-opacity": 0.85,
+              "line-width": ["interpolate", ["linear"], ["zoom"], 0, 0.85, 4, 1.3, 9, 2],
+            }} />
+          </Source>
+        )}
         {phase === "result" && boundary && (
           <Source id="answer-boundary" type="geojson" data={boundary}>
             <Layer id="answer-fill" type="fill" paint={{ "fill-color": "#22c55e", "fill-opacity": 0.2 }} />

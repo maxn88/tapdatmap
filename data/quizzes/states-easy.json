@@ -7,7 +7,7 @@
     {
       "id": 1,
       "type": "state",
-      "clue": "Tap Alabama. The Saturn V Moon rocket was developed at NASA’s Marshall Space Flight Center in Huntsville.",
+      "clue": "Tap Alabama, where NASA developed the Saturn V Moon rocket at the Marshall Space Flight Center in Huntsville.",
       "answer": "Alabama",
       "lat": 32.3182,
       "lng": -86.9023,
@@ -21,7 +21,7 @@
     {
       "id": 2,
       "type": "state",
-      "clue": "Tap Alaska. Denali is North America’s highest peak.",
+      "clue": "Tap Alaska, home to Denali, North America’s highest peak.",
       "answer": "Alaska",
       "lat": 64.2008,
       "lng": -153.4937,
@@ -35,7 +35,7 @@
     {
       "id": 3,
       "type": "state",
-      "clue": "Tap Arizona. The Colorado River runs through the Grand Canyon.",
+      "clue": "Tap Arizona, where the Colorado River runs through the Grand Canyon.",
       "answer": "Arizona",
       "lat": 34.0489,
       "lng": -111.0937,
@@ -49,7 +49,7 @@
     {
       "id": 4,
       "type": "state",
-      "clue": "Tap Arkansas. At Crater of Diamonds State Park, visitors can search for diamonds and keep what they find.",
+      "clue": "Tap Arkansas, where visitors can find and keep diamonds at Crater of Diamonds State Park.",
       "answer": "Arkansas",
       "lat": 34.9697,
       "lng": -92.3731,
@@ -63,7 +63,7 @@
     {
       "id": 5,
       "type": "state",
-      "clue": "Tap California. Sequoia National Park is home to the enormous General Sherman tree.",
+      "clue": "Tap California, home to the giant General Sherman tree in Sequoia National Park.",
       "answer": "California",
       "lat": 36.7783,
       "lng": -119.4179,
@@ -77,7 +77,7 @@
     {
       "id": 6,
       "type": "state",
-      "clue": "Tap Colorado. Great Sand Dunes National Park has dunes backed by snow-capped mountains.",
+      "clue": "Tap Colorado, where towering sand dunes rise at the foot of the Rocky Mountains.",
       "answer": "Colorado",
       "lat": 39.5501,
       "lng": -105.7821,
@@ -91,7 +91,7 @@
     {
       "id": 7,
       "type": "state",
-      "clue": "Tap Connecticut. Mark Twain lived and wrote in Hartford.",
+      "clue": "Tap Connecticut, where Mark Twain lived and wrote in Hartford.",
       "answer": "Connecticut",
       "lat": 41.6032,
       "lng": -73.0877,
@@ -105,7 +105,7 @@
     {
       "id": 8,
       "type": "state",
-      "clue": "Tap Delaware. It was the first state to ratify the U.S. Constitution.",
+      "clue": "Tap Delaware, the first state to ratify the U.S. Constitution.",
       "answer": "Delaware",
       "lat": 38.9108,
       "lng": -75.5277,
@@ -119,7 +119,7 @@
     {
       "id": 9,
       "type": "state",
-      "clue": "Tap Florida. The Everglades is often called the River of Grass.",
+      "clue": "Tap Florida, home to the Everglades, often called the River of Grass.",
       "answer": "Florida",
       "lat": 27.6648,
       "lng": -81.5158,
@@ -133,7 +133,7 @@
     {
       "id": 10,
       "type": "state",
-      "clue": "Tap Georgia. Savannah’s historic district is laid out around public squares.",
+      "clue": "Tap Georgia, where Savannah’s historic district is built around public squares.",
       "answer": "Georgia",
       "lat": 32.1656,
       "lng": -82.9001,
@@ -147,7 +147,7 @@
     {
       "id": 11,
       "type": "state",
-      "clue": "Tap Hawaii. Kīlauea is an active volcano on the Big Island.",
+      "clue": "Tap Hawaii, home to Kīlauea, an active volcano on the Big Island.",
       "answer": "Hawaii",
       "lat": 19.8968,
       "lng": -155.5828,
@@ -161,7 +161,7 @@
     {
       "id": 12,
       "type": "state",
-      "clue": "Tap Idaho. Craters of the Moon National Monument is full of dark volcanic lava fields.",
+      "clue": "Tap Idaho, where ancient lava flows left a moonlike landscape at Craters of the Moon.",
       "answer": "Idaho",
       "lat": 44.0682,
       "lng": -114.742,
@@ -175,7 +175,7 @@
     {
       "id": 13,
       "type": "state",
-      "clue": "Tap Illinois. The first Ferris wheel debuted at Chicago’s 1893 World’s Fair.",
+      "clue": "Tap Illinois, where the first Ferris wheel debuted at Chicago’s 1893 World’s Fair.",
       "answer": "Illinois",
       "lat": 40.6331,
       "lng": -89.3985,
@@ -189,7 +189,7 @@
     {
       "id": 14,
       "type": "state",
-      "clue": "Tap Indiana. The Indianapolis 500 is held at the Indianapolis Motor Speedway.",
+      "clue": "Tap Indiana, home to the Indianapolis 500.",
       "answer": "Indiana",
       "lat": 40.2672,
       "lng": -86.1349,
@@ -203,7 +203,7 @@
     {
       "id": 15,
       "type": "state",
-      "clue": "Tap Iowa. The Field of Dreams baseball diamond sits beside a cornfield near Dyersville.",
+      "clue": "Tap Iowa, where the Field of Dreams baseball diamond sits beside a cornfield near Dyersville.",
       "answer": "Iowa",
       "lat": 41.878,
       "lng": -93.0977,
@@ -217,7 +217,7 @@
     {
       "id": 16,
       "type": "state",
-      "clue": "Tap Kansas. The Tallgrass Prairie National Preserve protects a stretch of the once-vast tallgrass prairie.",
+      "clue": "Tap Kansas, home to a rare stretch of tallgrass prairie preserved in the Flint Hills.",
       "answer": "Kansas",
       "lat": 38.5266,
       "lng": -96.7265,
@@ -231,7 +231,7 @@
     {
       "id": 17,
       "type": "state",
-      "clue": "Tap Kentucky. Mammoth Cave is the world’s longest known cave system.",
+      "clue": "Tap Kentucky, home to Mammoth Cave, the world’s longest known cave system.",
       "answer": "Kentucky",
       "lat": 37.669,
       "lng": -84.6701,
@@ -245,7 +245,7 @@
     {
       "id": 18,
       "type": "state",
-      "clue": "Tap Louisiana. New Orleans jazz grew out of the city’s mix of musical traditions.",
+      "clue": "Tap Louisiana, where New Orleans became the birthplace of jazz.",
       "answer": "Louisiana",
       "lat": 30.9843,
       "lng": -91.9623,
@@ -259,7 +259,7 @@
     {
       "id": 19,
       "type": "state",
-      "clue": "Tap Maine. Visitors can watch the sunrise from Cadillac Mountain in Acadia National Park.",
+      "clue": "Tap Maine, where visitors can watch the sunrise from Cadillac Mountain in Acadia National Park.",
       "answer": "Maine",
       "lat": 45.2538,
       "lng": -69.4455,
@@ -273,7 +273,7 @@
     {
       "id": 20,
       "type": "state",
-      "clue": "Tap Maryland. The sight of the flag over Fort McHenry inspired the words of the U.S. national anthem.",
+      "clue": "Tap Maryland, home to Fort McHenry, where a flag inspired the words of the U.S. national anthem.",
       "answer": "Maryland",
       "lat": 39.0458,
       "lng": -76.6413,
@@ -287,7 +287,7 @@
     {
       "id": 21,
       "type": "state",
-      "clue": "Tap Massachusetts. Boston’s Freedom Trail links historic sites with a red line along the sidewalk.",
+      "clue": "Tap Massachusetts, where Boston marks its Freedom Trail with a red line along the sidewalk.",
       "answer": "Massachusetts",
       "lat": 42.4072,
       "lng": -71.3824,
@@ -301,7 +301,7 @@
     {
       "id": 22,
       "type": "state",
-      "clue": "Tap Michigan. It touches four of the five Great Lakes.",
+      "clue": "Tap Michigan, the state that touches four of the five Great Lakes.",
       "answer": "Michigan",
       "lat": 44.3148,
       "lng": -85.6024,
@@ -315,7 +315,7 @@
     {
       "id": 23,
       "type": "state",
-      "clue": "Tap Minnesota. The Mississippi River begins at Lake Itasca.",
+      "clue": "Tap Minnesota, where the Mississippi River begins at Lake Itasca.",
       "answer": "Minnesota",
       "lat": 46.7296,
       "lng": -94.6859,
@@ -329,7 +329,7 @@
     {
       "id": 24,
       "type": "state",
-      "clue": "Tap Mississippi. The Delta Blues Museum is in Clarksdale.",
+      "clue": "Tap Mississippi, home to the Delta Blues Museum in Clarksdale.",
       "answer": "Mississippi",
       "lat": 32.7541,
       "lng": -89.9711,
@@ -343,7 +343,7 @@
     {
       "id": 25,
       "type": "state",
-      "clue": "Tap Missouri. The Gateway Arch rises beside the Mississippi River in St. Louis.",
+      "clue": "Tap Missouri, where the Gateway Arch rises beside the Mississippi River in St. Louis.",
       "answer": "Missouri",
       "lat": 37.9643,
       "lng": -91.8318,
@@ -357,7 +357,7 @@
     {
       "id": 26,
       "type": "state",
-      "clue": "Tap Montana. Glacier National Park shares an international peace park with Canada.",
+      "clue": "Tap Montana, where Glacier National Park meets Canada’s Waterton Lakes National Park.",
       "answer": "Montana",
       "lat": 46.8797,
       "lng": -110.3626,
@@ -371,7 +371,7 @@
     {
       "id": 27,
       "type": "state",
-      "clue": "Tap Nebraska. Sandhill cranes gather along the Platte River on their spring migration.",
+      "clue": "Tap Nebraska, where sandhill cranes gather along the Platte River on their spring migration.",
       "answer": "Nebraska",
       "lat": 41.4925,
       "lng": -99.9018,
@@ -385,7 +385,7 @@
     {
       "id": 28,
       "type": "state",
-      "clue": "Tap Nevada. The Great Basin’s ancient bristlecone pines can live for thousands of years.",
+      "clue": "Tap Nevada, home to ancient bristlecone pines that can live for thousands of years.",
       "answer": "Nevada",
       "lat": 38.8026,
       "lng": -116.4194,
@@ -399,7 +399,7 @@
     {
       "id": 29,
       "type": "state",
-      "clue": "Tap New Hampshire. The Mount Washington Cog Railway climbs one of New England’s best-known peaks.",
+      "clue": "Tap New Hampshire, where a cog railway climbs Mount Washington.",
       "answer": "New Hampshire",
       "lat": 43.1939,
       "lng": -71.5724,
@@ -413,7 +413,7 @@
     {
       "id": 30,
       "type": "state",
-      "clue": "Tap New Jersey. Atlantic City is famous for its boardwalk.",
+      "clue": "Tap New Jersey, home to the Atlantic City Boardwalk.",
       "answer": "New Jersey",
       "lat": 40.0583,
       "lng": -74.4057,
@@ -427,7 +427,7 @@
     {
       "id": 31,
       "type": "state",
-      "clue": "Tap New Mexico. White Sands National Park is made up of white gypsum dunes.",
+      "clue": "Tap New Mexico, where White Sands National Park is made up of white gypsum dunes.",
       "answer": "New Mexico",
       "lat": 34.5199,
       "lng": -105.8701,
@@ -441,7 +441,7 @@
     {
       "id": 32,
       "type": "state",
-      "clue": "Tap New York. Niagara Falls straddles the U.S.–Canada border.",
+      "clue": "Tap New York, where Niagara Falls straddles the U.S.–Canada border.",
       "answer": "New York",
       "lat": 42.1657,
       "lng": -74.9481,
@@ -455,7 +455,7 @@
     {
       "id": 33,
       "type": "state",
-      "clue": "Tap North Carolina. The Wright brothers made their first powered flight near Kitty Hawk.",
+      "clue": "Tap North Carolina, where the Wright brothers made their first powered flight near Kitty Hawk.",
       "answer": "North Carolina",
       "lat": 35.7596,
       "lng": -79.0193,
@@ -469,7 +469,7 @@
     {
       "id": 34,
       "type": "state",
-      "clue": "Tap North Dakota. Wild bison roam the badlands of Theodore Roosevelt National Park.",
+      "clue": "Tap North Dakota, where wild bison roam the badlands of Theodore Roosevelt National Park.",
       "answer": "North Dakota",
       "lat": 47.5515,
       "lng": -101.002,
@@ -483,7 +483,7 @@
     {
       "id": 35,
       "type": "state",
-      "clue": "Tap Ohio. The Rock & Roll Hall of Fame sits on Cleveland’s Lake Erie waterfront.",
+      "clue": "Tap Ohio, home to the Rock & Roll Hall of Fame on Cleveland’s Lake Erie waterfront.",
       "answer": "Ohio",
       "lat": 40.4173,
       "lng": -82.9071,
@@ -497,7 +497,7 @@
     {
       "id": 36,
       "type": "state",
-      "clue": "Tap Oklahoma. Tulsa’s Greenwood neighborhood was known as Black Wall Street.",
+      "clue": "Tap Oklahoma, where Tulsa’s Greenwood neighborhood became known as Black Wall Street.",
       "answer": "Oklahoma",
       "lat": 35.0078,
       "lng": -97.0929,
@@ -511,7 +511,7 @@
     {
       "id": 37,
       "type": "state",
-      "clue": "Tap Oregon. Crater Lake fills the basin of an ancient collapsed volcano.",
+      "clue": "Tap Oregon, home to Crater Lake, which fills the basin of an ancient collapsed volcano.",
       "answer": "Oregon",
       "lat": 43.8041,
       "lng": -120.5542,
@@ -525,7 +525,7 @@
     {
       "id": 38,
       "type": "state",
-      "clue": "Tap Pennsylvania. The Liberty Bell is on display in Philadelphia.",
+      "clue": "Tap Pennsylvania, where the Liberty Bell is on display in Philadelphia.",
       "answer": "Pennsylvania",
       "lat": 41.2033,
       "lng": -77.1945,
@@ -539,7 +539,7 @@
     {
       "id": 39,
       "type": "state",
-      "clue": "Tap Rhode Island. It’s the smallest U.S. state by land area.",
+      "clue": "Tap Rhode Island, the smallest U.S. state by land area.",
       "answer": "Rhode Island",
       "lat": 41.5801,
       "lng": -71.4774,
@@ -553,7 +553,7 @@
     {
       "id": 40,
       "type": "state",
-      "clue": "Tap South Carolina. The first shots of the Civil War were fired at Fort Sumter in Charleston Harbor.",
+      "clue": "Tap South Carolina, where the first shots of the Civil War were fired at Fort Sumter.",
       "answer": "South Carolina",
       "lat": 33.8361,
       "lng": -81.1637,
@@ -567,7 +567,7 @@
     {
       "id": 41,
       "type": "state",
-      "clue": "Tap South Dakota. Mount Rushmore depicts four U.S. presidents.",
+      "clue": "Tap South Dakota, home to Mount Rushmore and its four carved presidents.",
       "answer": "South Dakota",
       "lat": 43.9695,
       "lng": -99.9018,
@@ -581,7 +581,7 @@
     {
       "id": 42,
       "type": "state",
-      "clue": "Tap Tennessee. Nashville’s Ryman Auditorium was a longtime home of the Grand Ole Opry.",
+      "clue": "Tap Tennessee, where Nashville’s Ryman Auditorium was a longtime home of the Grand Ole Opry.",
       "answer": "Tennessee",
       "lat": 35.5175,
       "lng": -86.5804,
@@ -595,7 +595,7 @@
     {
       "id": 43,
       "type": "state",
-      "clue": "Tap Texas. NASA’s Mission Control is in Houston.",
+      "clue": "Tap Texas, home to NASA’s Mission Control in Houston.",
       "answer": "Texas",
       "lat": 31.9686,
       "lng": -99.9018,
@@ -609,7 +609,7 @@
     {
       "id": 44,
       "type": "state",
-      "clue": "Tap Utah. Arches National Park is known for its natural sandstone arches.",
+      "clue": "Tap Utah, where Arches National Park is full of natural sandstone arches.",
       "answer": "Utah",
       "lat": 39.321,
       "lng": -111.0937,
@@ -623,7 +623,7 @@
     {
       "id": 45,
       "type": "state",
-      "clue": "Tap Vermont. Maple sap is boiled down into syrup at sugarhouses across the state.",
+      "clue": "Tap Vermont, where maple sap is boiled into syrup at sugarhouses across the state.",
       "answer": "Vermont",
       "lat": 44.5588,
       "lng": -72.5778,
@@ -637,7 +637,7 @@
     {
       "id": 46,
       "type": "state",
-      "clue": "Tap Virginia. Jamestown was the first permanent English settlement in what became the United States.",
+      "clue": "Tap Virginia, home to Jamestown, the first permanent English settlement in what became the United States.",
       "answer": "Virginia",
       "lat": 37.4316,
       "lng": -78.6569,
@@ -651,7 +651,7 @@
     {
       "id": 47,
       "type": "state",
-      "clue": "Tap Washington. Seattle’s Space Needle was built for the 1962 World’s Fair.",
+      "clue": "Tap Washington, home to Seattle’s Space Needle, which was built for the 1962 World’s Fair.",
       "answer": "Washington",
       "lat": 47.7511,
       "lng": -120.7401,
@@ -665,7 +665,7 @@
     {
       "id": 48,
       "type": "state",
-      "clue": "Tap West Virginia. The New River Gorge Bridge spans a deep Appalachian river canyon.",
+      "clue": "Tap West Virginia, where the New River Gorge Bridge spans a deep Appalachian river canyon.",
       "answer": "West Virginia",
       "lat": 38.4912,
       "lng": -80.9545,
@@ -679,7 +679,7 @@
     {
       "id": 49,
       "type": "state",
-      "clue": "Tap Wisconsin. The Green Bay Packers play at Lambeau Field.",
+      "clue": "Tap Wisconsin, home to the Green Bay Packers and Lambeau Field.",
       "answer": "Wisconsin",
       "lat": 43.7844,
       "lng": -88.7879,
@@ -696,7 +696,7 @@
       "lat": 43.0,
       "lng": -107.5,
       "id": 50,
-      "clue": "Tap Wyoming. Most of Yellowstone National Park lies within this state."
+      "clue": "Tap Wyoming, where most of Yellowstone National Park is located."
     }
   ]
 }
