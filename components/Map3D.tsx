@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useCallback, useEffect, useState } from "react";
+import { useRef, useCallback, useEffect, useLayoutEffect, useState } from "react";
 import Map, {
   Layer,
   Source,
@@ -82,6 +82,7 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
   const satelliteReady = useRef(false);
   const [outline, setOutline] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [readyStill, setReadyStill] = useState<string>();
   useEffect(() => {
     if (outline) return;
     const timer = setTimeout(() => { if (!satelliteReady.current) setOutline(true); }, 16000);
@@ -96,12 +97,10 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
 
   const focusRound = useCallback(() => {
     if (!quizView || !round) return;
-    const map = mapRef.current;
-    const center: [number, number] = [round.lng, round.lat];
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) map?.jumpTo({ center, zoom: quizView.zoom });
-    else map?.flyTo({ center, zoom: quizView.zoom, pitch: 0, bearing: 0, duration: 1050 });
+    mapRef.current?.jumpTo({ center: [round.lng, round.lat], zoom: quizView.zoom, pitch: 0, bearing: 0 });
   }, [quizView, round]);
+
+  useLayoutEffect(focusRound, [focusRound]);
 
   const resetGlobe = useCallback(() => {
     mapRef.current?.flyTo({
@@ -120,10 +119,7 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
 
   // Fly to correct answer when result is shown
   useEffect(() => {
-    if (quizView) {
-      if (phase === "guessing" && satelliteReady.current) focusRound();
-      return;
-    }
+    if (quizView) return;
     if (phase === "result" && round && mapRef.current) {
       if (boundary) {
         const visualBounds = stateId && stateVisualBounds[stateId as keyof typeof stateVisualBounds];
@@ -144,7 +140,7 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
       });
     }
     if (phase === "guessing") resetGlobe();
-  }, [phase, round, boundary, resetGlobe, stateId, quizView, focusRound]);
+  }, [phase, round, boundary, resetGlobe, stateId, quizView]);
 
   // Arc GeoJSON between guess and answer
   const target = boundary ? boundaryTarget : round && ([round.lng, round.lat] as const);
@@ -174,9 +170,9 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
         ref={mapRef}
         attributionControl={{ compact: true }}
         initialViewState={{
-          longitude: HOME_CENTER[0],
-          latitude: HOME_CENTER[1],
-          zoom: HOME_ZOOM,
+          longitude: quizView && round ? round.lng : HOME_CENTER[0],
+          latitude: quizView && round ? round.lat : HOME_CENTER[1],
+          zoom: quizView?.zoom ?? HOME_ZOOM,
           pitch: 0,
           bearing: 0,
         }}
@@ -194,6 +190,12 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
           setLoaded(true);
           if (quizView) focusRound();
           event.target.touchZoomRotate?.disableRotation();
+        }}
+        onIdle={(event) => {
+          if (!quizView || !round) return;
+          const center = event.target.getCenter();
+          if (Math.abs(center.lng - round.lng) < 1e-6 && Math.abs(center.lat - round.lat) < 1e-6
+              && Math.abs(event.target.getZoom() - quizView.zoom) < 1e-6) setReadyStill(quizView.still);
         }}
         onError={(event) => {
           const message = event.error?.message ?? "";
@@ -270,7 +272,15 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
         )}
       </Map>
 
-      {!loaded && <div className="pointer-events-none absolute inset-0 grid place-items-center text-sm text-slate-200" role="status">Loading globe…</div>}
+      {quizView && readyStill !== quizView.still && (
+        <div className="absolute inset-0 z-10 bg-[#070c18]">
+          {/* eslint-disable-next-line @next/next/no-img-element -- Show the current clue while its satellite tiles resolve. */}
+          <img key={quizView.still} src={quizView.still} alt="Unlabeled aerial view for this round" className="h-full w-full object-cover" />
+          <a href="https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer" target="_blank" rel="noreferrer"
+            className="absolute bottom-1 right-1 rounded bg-black/75 px-2 py-1 text-[10px] text-white">USGS imagery</a>
+        </div>
+      )}
+      {!quizView && !loaded && <div className="pointer-events-none absolute inset-0 grid place-items-center text-sm text-slate-200" role="status">Loading globe…</div>}
       {/* Crosshair hint */}
       {!quizView && phase === "guessing" && (
         <div className="absolute bottom-11 sm:bottom-4 left-1/2 -translate-x-1/2 bg-black/75 whitespace-nowrap text-white text-xs sm:text-sm px-3 py-1.5 rounded-full pointer-events-none">
