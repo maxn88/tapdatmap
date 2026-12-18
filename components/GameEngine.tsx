@@ -130,7 +130,7 @@ function Game({ puzzle, mode, storageKey }: Props & { storageKey?: string }) {
         <Header title={mode === "daily" ? undefined : puzzle.title} score={totalScore} results={results} roundIndex={roundIndex} total={puzzle.rounds.length} />
         <div className="flex-1 overflow-y-auto">
           <div className="flex items-center justify-center min-h-full p-4">
-            <ShareCard results={results} totalScore={totalScore} mode={mode} title={puzzle.title} puzzleDate={"puzzleDate" in puzzle ? puzzle.puzzleDate : undefined} attempt={storageKey ? attempt : undefined} difficulty={mode === "daily" && "puzzleNumber" in puzzle ? puzzle.difficulty ?? "medium" : undefined} onRestart={handleRestart} />
+            <ShareCard results={results} totalScore={totalScore} mode={mode} title={puzzle.title} puzzleDate={"puzzleDate" in puzzle ? puzzle.puzzleDate : undefined} attempt={storageKey ? attempt : undefined} difficulty={mode === "daily" && "puzzleNumber" in puzzle ? puzzle.difficulty ?? "medium" : undefined} quizId={mode === "quiz" && "id" in puzzle ? puzzle.id : undefined} onRestart={handleRestart} />
           </div>
         </div>
       </div>

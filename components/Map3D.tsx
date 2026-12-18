@@ -12,6 +12,8 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { StyleSpecification } from "maplibre-gl";
 import { bbox } from "@turf/turf";
 import type { Boundary } from "@/lib/boundaries";
+import boundaryIds from "@/data/boundary-ids.json";
+import stateVisualBounds from "@/data/state-visual-bounds.json";
 import type { Round } from "@/lib/types";
 import OutlineMap from "./OutlineMap";
 
@@ -70,6 +72,10 @@ interface Props {
 }
 
 export default function Map3D({ round, phase, onGuess, guessPin, boundary, boundaryTarget, showStateBorders = false }: Props) {
+  const stateId = round?.type === "state"
+    ? boundaryIds[`state:${round.answer}` as keyof typeof boundaryIds]
+    : undefined;
+  const revealedStateId = phase === "result" ? stateId : undefined;
   const mapRef = useRef<MapRef>(null);
   const mapFrame = useRef<HTMLDivElement>(null);
   const satelliteReady = useRef(false);
@@ -106,7 +112,8 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
   useEffect(() => {
     if (phase === "result" && round && mapRef.current) {
       if (boundary) {
-        const [west, south, east, north] = bbox(boundary);
+        const visualBounds = stateId && stateVisualBounds[stateId as keyof typeof stateVisualBounds];
+        const [west, south, east, north] = visualBounds || bbox(boundary);
         // A boundary spanning the antimeridian has a wide conventional bounding box.
         if (east - west < 180) {
           mapRef.current.fitBounds([[west, south], [east, north]], {
@@ -123,7 +130,7 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
       });
     }
     if (phase === "guessing") resetGlobe();
-  }, [phase, round, boundary, resetGlobe]);
+  }, [phase, round, boundary, resetGlobe, stateId]);
 
   // Arc GeoJSON between guess and answer
   const target = boundary ? boundaryTarget : round && ([round.lng, round.lat] as const);
@@ -173,19 +180,27 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
         onClick={handleClick}
         style={{ width: "100%", height: "100%" }}
       >
-        {showStateBorders && (
-          <Source id="states-easy-borders" type="geojson" data="/states-outline.geojson">
-            <Layer id="states-easy-border-halo" type="line" layout={{ "line-join": "round" }} paint={{
+        {(showStateBorders || revealedStateId) && (
+          <Source id="state-cartography" type="geojson" data="/states-outline.geojson"
+            attribution="State outlines: U.S. Census Bureau">
+            {showStateBorders && <Layer id="states-easy-border-halo" type="line" layout={{ "line-join": "round" }} paint={{
               "line-color": "#071321", "line-opacity": 0.8,
               "line-width": ["interpolate", ["linear"], ["zoom"], 0, 2.2, 4, 3.2, 9, 4.5],
-            }} />
-            <Layer id="states-easy-border-line" type="line" layout={{ "line-join": "round" }} paint={{
+            }} />}
+            {showStateBorders && <Layer id="states-easy-border-line" type="line" layout={{ "line-join": "round" }} paint={{
               "line-color": "#f1f6ff", "line-opacity": 0.85,
               "line-width": ["interpolate", ["linear"], ["zoom"], 0, 0.85, 4, 1.3, 9, 2],
-            }} />
+            }} />}
+            {revealedStateId && <Layer id="state-answer-fill" type="fill"
+              filter={["==", ["get", "fips"], revealedStateId]}
+              paint={{ "fill-color": "#22c55e", "fill-opacity": 0.22 }} />}
+            {revealedStateId && <Layer id="state-answer-outline" type="line"
+              filter={["==", ["get", "fips"], revealedStateId]}
+              layout={{ "line-join": "round" }}
+              paint={{ "line-color": "#4ade80", "line-width": 2.6 }} />}
           </Source>
         )}
-        {phase === "result" && boundary && (
+        {phase === "result" && boundary && !revealedStateId && (
           <Source id="answer-boundary" type="geojson" data={boundary}>
             <Layer id="answer-fill" type="fill" paint={{ "fill-color": "#22c55e", "fill-opacity": 0.2 }} />
             <Layer id="answer-outline" type="line" paint={{ "line-color": "#4ade80", "line-width": 3 }} />
