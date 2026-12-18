@@ -5,12 +5,32 @@ import { dailyLevelPath, dailyLevels, isDailyLevel, levelLabel } from "@/lib/dif
 import { Suspense } from "react";
 import GameEngine from "@/components/GameEngine";
 import QuizMenu from "@/components/QuizMenu";
-import { getDailyPuzzle } from "@/lib/puzzles";
+import { parseScoreShare, scoreSearchParams } from "@/lib/share-score";
+import { scoreMetadata } from "@/lib/score-metadata";
+import { getDailyPuzzle, getPuzzleDateKey } from "@/lib/puzzles";
 
-export default async function HomePage({ searchParams }: { searchParams: Promise<{ level?: string | string[] }> }) {
-  const { level } = await searchParams;
+interface Props { searchParams: Promise<Record<string,string|string[]|undefined>> }
+
+export async function generateMetadata({searchParams}: Props) {
+  const q=scoreSearchParams(await searchParams);
+  return q.has("q") ? {} : scoreMetadata(q);
+}
+
+export default async function HomePage({ searchParams }: Props) {
+  const params = await searchParams;
+  const { level } = params;
   const selected = isDailyLevel(level) ? level : "medium";
-  const puzzle = getDailyPuzzle(new Date(), selected);
+  const now = new Date();
+  const q = scoreSearchParams(params);
+  const sharedDate = q.get("d");
+  const sharedLevel = q.get("l") ?? "medium";
+  // A shared Daily remains playable after midnight. Only honor an archived date
+  // when it resolves to the original shared puzzle number and difficulty.
+  const shared = !q.has("q") && sharedDate && q.has("p") && sharedLevel === selected
+    && sharedDate <= getPuzzleDateKey(now) && parseScoreShare(q)
+    ? getDailyPuzzle(new Date(sharedDate + "T18:00:00Z"), selected)
+    : null;
+  const puzzle = shared && String(shared.puzzleNumber) === q.get("p") ? shared : getDailyPuzzle(now, selected);
 
   return (
     <main className="fixed inset-0 grid grid-rows-[auto_auto_minmax(0,1fr)] overflow-hidden bg-gray-950 pb-[env(safe-area-inset-bottom)] text-white">

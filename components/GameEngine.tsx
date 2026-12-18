@@ -30,10 +30,11 @@ function readSaved(key: string, rounds: Puzzle["rounds"]) {
 export default function GameEngine(props: Props) {
   const hydrated = useSyncExternalStore(subscribe, clientReady, serverReady);
   const { puzzle, mode } = props;
+  const quizKey = "id" in puzzle ? puzzle.id + ":" + puzzle.rounds.map(round => round.id).join(",") : puzzle.title;
   const storageKey = mode === "daily" && "puzzleNumber" in puzzle && puzzle.puzzleDate
     ? dailyAttemptKey(puzzle.puzzleDate, puzzle.puzzleNumber, puzzle.difficulty) : undefined;
   if (storageKey && !hydrated) return <div className="p-4 text-sm text-gray-400">Loading puzzle…</div>;
-  return <Game key={storageKey ?? puzzle.title} {...props} storageKey={storageKey} />;
+  return <Game key={storageKey ?? quizKey} {...props} storageKey={storageKey} />;
 }
 
 function Game({ puzzle, mode, storageKey }: Props & { storageKey?: string }) {

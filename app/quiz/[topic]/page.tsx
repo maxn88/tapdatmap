@@ -6,10 +6,12 @@ import statesEasy from "@/data/quizzes/states-easy.json";
 import type { Quiz } from "@/lib/types";
 import GameEngine from "@/components/GameEngine";
 import QuizMenu from "@/components/QuizMenu";
+import { scoreSearchParams, shareQuiz, sharedRoundIds } from "@/lib/share-score";
+import { scoreMetadata } from "@/lib/score-metadata";
 
 interface Props {
   params: Promise<{ topic: string }>;
-  searchParams: Promise<{ level?: string | string[] }>;
+  searchParams: Promise<Record<string,string|string[]|undefined>>;
 }
 
 const ROUNDS_PER_GAME = 5;
@@ -23,25 +25,43 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
-function getQuiz(topic: string): Quiz | null {
+function getQuiz(topic: string, ids?: number[]): Quiz | null {
   try {
     const quiz = (topic === "states-easy" ? statesEasy : JSON.parse(
       readFileSync(join(process.cwd(), "data", "quizzes", `${topic}.json`), "utf-8")
     )) as Quiz;
-    const picked = shuffle(quiz.rounds).slice(0, ROUNDS_PER_GAME).map((r, i) => ({ ...r, id: i + 1 }));
+    const byId = new Map(quiz.rounds.map(round => [round.id, round] as const));
+    const shared = ids?.map(id => byId.get(id));
+    // Retain original, stable IDs rather than assigning IDs by round position.
+    const picked = shared?.every(round => round !== undefined) ? shared : shuffle(quiz.rounds).slice(0, ROUNDS_PER_GAME);
     return { ...quiz, rounds: picked };
   } catch {
     return null;
   }
 }
 
+function quizId(topic: string, level: unknown) {
+  return topic === "states" && level === "easy" ? "states-easy" : topic;
+}
+
+export async function generateMetadata({params,searchParams}: Props) {
+  const {topic}=await params;
+  const search=await searchParams;
+  const q=scoreSearchParams(search);
+  return q.get("q") === quizId(topic,search.level) ? scoreMetadata(q) : {};
+}
+
 export default async function QuizPage({ params, searchParams }: Props) {
   const { topic } = await params;
   if (topic === "states-easy") redirect("/quiz/states?level=easy");
-  const { level } = await searchParams;
+  const search = await searchParams;
+  const { level } = search;
   const isStates = topic === "states";
   const isEasy = isStates && level === "easy";
-  const quiz = getQuiz(isEasy ? "states-easy" : topic);
+  const id = quizId(topic,level);
+  if (!shareQuiz(id)) notFound();
+  const q = scoreSearchParams(search);
+  const quiz = getQuiz(id,q.get("q") === id ? sharedRoundIds(q.get("r")) : undefined);
   if (!quiz) notFound();
 
   return (
