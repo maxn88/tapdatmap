@@ -1,4 +1,4 @@
-import { isDailyLevel, levelLabel, type DailyLevel } from "./difficulty";
+import { dailyLevelPath, isDailyLevel, levelLabel, type DailyLevel } from "./difficulty";
 import { calculateRoundScore, SCORE_TIME_ZONE, ZERO_SCORE_MILES } from "./scoring";
 import { scoreDate, type ScoreImage } from "./score-image";
 
@@ -19,6 +19,28 @@ export function shareQuiz(id?: string | null) {
   return id && Object.hasOwn(shareQuizzes, id)
     ? shareQuizzes[id as keyof typeof shareQuizzes]
     : undefined;
+}
+
+export function sharedRoundIds(value?: string | null): number[] | undefined {
+  if (!value || !/^\d{1,6}(,\d{1,6}){4}$/.test(value)) return undefined;
+  const ids = value.split(",").map(Number);
+  return ids.every(id => id > 0) && new Set(ids).size === ids.length ? ids : undefined;
+}
+
+/** Serve the preview image as metadata on the actual playable URL. */
+export function scorePlayPath(q: URLSearchParams): string {
+  const level = q.get("l");
+  const destination = shareQuiz(q.get("q"))?.href ?? dailyLevelPath(isDailyLevel(level) ? level : "medium");
+  const url = new URL(destination, "https://www.tapdatmap.com");
+  q.forEach((value, key) => url.searchParams.set(key, value));
+  return url.pathname + url.search;
+}
+
+export function directScoreSharePath(results: DistanceRow[], puzzleDate?: string, title?: string, attempt?: number, difficulty?: DailyLevel, quizId?: string, ids?: number[]): string {
+  const q = new URLSearchParams(scoreSharePath(results, puzzleDate, title, attempt, difficulty, quizId).split("?")[1]);
+  const selection = ids?.join(",");
+  if (q.has("q") && selection && sharedRoundIds(selection)) q.set("r", selection);
+  return scorePlayPath(q);
 }
 
 export function scoreSharePath(results: DistanceRow[], puzzleDate?: string, title?: string, attempt?: number, difficulty?: DailyLevel, quizId?: string): string {
@@ -65,6 +87,6 @@ export function parseScoreShare(q: URLSearchParams): ScoreImage | null {
 
 export function scoreSearchParams(input:Record<string,string|string[]|undefined>): URLSearchParams {
   const q=new URLSearchParams;
-  for (const k of ["d","m","p","v","a","l","q"]){const v=input[k];if(typeof v==="string")q.set(k,v);}
+  for (const k of ["d","m","p","v","a","l","q","r"]){const v=input[k];if(typeof v==="string")q.set(k,v);}
   return q;
 }

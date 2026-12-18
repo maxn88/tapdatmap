@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Put score preview metadata in <head> for messaging unfurlers.
+  htmlLimitedBots: /.*/,
 };
 
 export default nextConfig;

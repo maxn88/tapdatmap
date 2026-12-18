@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { scoreDate, tileDistance } from "@/lib/score-image";
 import { levelLabel, type DailyLevel } from "@/lib/difficulty";
-import { scoreSharePath, shareQuiz } from "@/lib/share-score";
+import { directScoreSharePath, shareQuiz } from "@/lib/share-score";
 import type { GuessResult } from "@/lib/types";
 import { scoreLabel, maxPossibleScore, scoreHue } from "@/lib/scoring";
 
@@ -28,7 +28,7 @@ export default function ShareCard({ results, totalScore, mode, title, puzzleDate
   const [notice,setNotice]=useState("");
 
   async function handleShare() {
-    const url = new URL(scoreSharePath(results,puzzleDate,title,attempt,difficulty,quizId), window.location.origin).href;
+    const url = new URL(directScoreSharePath(results,puzzleDate,title,attempt,difficulty,quizId,quizId ? results.map(r=>r.round.id) : undefined), window.location.origin).href;
     if (navigator.share) {
       try {
         await navigator.share({title:"TapDatMap Score",url});
