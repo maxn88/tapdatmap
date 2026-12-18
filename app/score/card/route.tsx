@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { parseScoreShare } from "@/lib/share-score";
-import { tileDistance } from "@/lib/score-image";
+import { tileCaption } from "@/lib/score-image";
 import { maxPossibleScore, scoreHue } from "@/lib/scoring";
 
 export const runtime = "nodejs";
@@ -32,12 +32,12 @@ export function GET(req:Request) {
               <div style={{height:12,borderRadius:6,background:accent}}/>
               <div style={{display:"flex",fontSize:16,color:"#b8c8dc",marginTop:12,fontWeight:700}}>ROUND {t.roundNumber}</div>
               <div style={{display:"flex",fontSize:36,color:accent,fontWeight:700}}>{fmt(t.score)}</div>
-              <div style={{display:"flex",fontSize:19,color:"#c5d3e6"}}>{tileDistance(t.distanceMiles,t.distanceCapped)}</div>
+              <div style={{display:"flex",fontSize:19,color:"#c5d3e6"}}>{tileCaption(t)}</div>
             </div>
           })}
         </div>
         <div style={{display:"flex",justifyContent:"space-between",borderTop:"2px solid #334259",marginTop:28,paddingTop:16,fontSize:19,color:"#c5d3e6"}}>
-          <span style={{color:"#f9ce59",fontWeight:700}}>TAPDATMAP.COM</span><span>How close can you get?</span>
+          <span style={{color:"#f9ce59",fontWeight:700}}>TAPDATMAP.COM</span><span>{s.binary ? "Can you name the place?" : "How close can you get?"}</span>
         </div>
       </div>
     </div>,

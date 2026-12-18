@@ -71,3 +71,20 @@ assert.equal(daily.searchParams.get('d'),'2026-12-12');
 assert.equal(parseScoreShare(daily.searchParams).attempt,2);
 assert.match(scorePlayPath(new URLSearchParams('d=2026-12-18&m=0&q=states-easy')),/^\/quiz\/states\?level=easy&/);
 console.log('PASS: direct playable links retain exact round IDs or Daily date and level.');
+const {zoomRounds}=require('../lib/zoom-rounds');
+const {zoomScoreSharePath}=require('../lib/share-score');
+const {tileCaption}=require('../lib/score-image');
+assert.equal(zoomRounds.length,5);
+for (const r of zoomRounds) {
+  assert.equal(new Set(r.choices).size,4);
+  assert.ok(r.choices.includes(r.answer));
+  assert.ok(!r.clue.toLowerCase().includes(r.answer.toLowerCase()));
+}
+const zoom=new URL(zoomScoreSharePath([true,false,true,true,false]),'https://www.tapdatmap.com');
+assert.equal(zoom.pathname,'/quiz/zoom-in');
+assert.equal(zoom.searchParams.has('m'),false);
+const zoomCard=parseScoreShare(scoreSearchParams(Object.fromEntries(zoom.searchParams)));
+assert.equal(zoomCard.totalScore,3000);
+assert.deepEqual(zoomCard.tiles.map(tileCaption),['Correct','Missed','Correct','Correct','Missed']);
+assert.equal(parseScoreShare(new URLSearchParams('q=zoom-in&d=2026-12-18&c=111110')),null);
+console.log('PASS: Zoom In has four distinct options per round and result-only score tiles.');
