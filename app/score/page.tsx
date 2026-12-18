@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { parseScoreShare, scoreSearchParams } from "@/lib/share-score";
+import { parseScoreShare, scoreSearchParams, shareQuiz } from "@/lib/share-score";
 import { maxPossibleScore } from "@/lib/scoring";
 
 interface Props {searchParams:Promise<Record<string,string|string[]|undefined>>}
@@ -22,9 +22,9 @@ export async function generateMetadata({searchParams}:Props):Promise<Metadata> {
   if(!s)return {title:"TapDatMap score"};
   const origin=await siteOrigin(), image=`${origin}/score/card?${q.toString()}`;
   const title=`TapDatMap · ${s.totalScore.toLocaleString("en-US")} / ${maxPossibleScore(s.tiles.length).toLocaleString("en-US")}`;
-  const description=`${s.date}${s.attempt ? ` · Attempt #${s.attempt}` : ""} · How close can you get? Play TapDatMap.`;
+  const description=`${s.title} · ${s.date}${s.attempt ? ` · Attempt #${s.attempt}` : ""} · How close can you get? Play TapDatMap.`;
   return {title,description,robots:{index:false,follow:true},
-    openGraph:{type:"website",siteName:"TapDatMap",title,description,url:`${origin}/score?${q.toString()}`,images:[{url:image,width:1080,height:632,alt:"A TapDatMap scorecard showing results for each round"}]},
+    openGraph:{type:"website",siteName:"TapDatMap",title,description,url:`${origin}/score?${q.toString()}`,images:[{url:image,width:1080,height:632,alt:`TapDatMap scorecard for ${s.title}`}]},
     twitter:{card:"summary_large_image",title,description,images:[image]},
   };
 }
@@ -34,7 +34,7 @@ export default async function ScorePage({searchParams}:Props) {
   const s=parseScoreShare(q);
   if(!s)notFound();
   const level=q.get("l");
-  const playHref=isDailyLevel(level)?dailyLevelPath(level):"/";
+  const playHref=shareQuiz(q.get("q"))?.href ?? (isDailyLevel(level)?dailyLevelPath(level):"/");
   return (
     <main className="min-h-dvh overflow-y-auto bg-gray-950 px-4 py-6 text-slate-100">
       <div className="mx-auto flex max-w-2xl flex-col gap-5">

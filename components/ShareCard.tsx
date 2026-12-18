@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { scoreDate, tileDistance } from "@/lib/score-image";
 import { levelLabel, type DailyLevel } from "@/lib/difficulty";
-import { scoreSharePath } from "@/lib/share-score";
+import { scoreSharePath, shareQuiz } from "@/lib/share-score";
 import type { GuessResult } from "@/lib/types";
 import { scoreLabel, maxPossibleScore, scoreHue } from "@/lib/scoring";
 
@@ -15,19 +15,20 @@ interface Props {
   puzzleDate?: string;
   attempt?: number;
   difficulty?: DailyLevel;
+  quizId?: string;
   onRestart: () => void;
 }
 
-export default function ShareCard({ results, totalScore, mode, title, puzzleDate, attempt, difficulty, onRestart }: Props) {
+export default function ShareCard({ results, totalScore, mode, title, puzzleDate, attempt, difficulty, quizId, onRestart }: Props) {
   const max = maxPossibleScore(results.length);
   const label = scoreLabel(totalScore, results.length);
   const pct = max ? Math.round(totalScore / max * 100) : 0;
   const date = scoreDate(puzzleDate);
-  const heading = mode === "daily" ? levelLabel[difficulty ?? "medium"] : "Quiz Complete";
+  const heading = mode === "daily" ? levelLabel[difficulty ?? "medium"] : shareQuiz(quizId)?.title ?? title;
   const [notice,setNotice]=useState("");
 
   async function handleShare() {
-    const url = new URL(scoreSharePath(results,puzzleDate,title,attempt,difficulty), window.location.origin).href;
+    const url = new URL(scoreSharePath(results,puzzleDate,title,attempt,difficulty,quizId), window.location.origin).href;
     if (navigator.share) {
       try {
         await navigator.share({title:"TapDatMap Score",url});

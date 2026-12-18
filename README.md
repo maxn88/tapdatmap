@@ -34,3 +34,7 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+### State map display data
+
+The map draws the U.S. Census Bureau’s 2025 [Cartographic Boundary Files](https://www.census.gov/geographies/mapping-files/2025/geo/carto-boundary-file.html) (national states, 1:5,000,000), simplified slightly for mobile. These outlines follow the shore instead of filling a state’s portion of the Great Lakes or coastal waters. The state scoring files in `public/boundaries/` are unchanged. To regenerate, run `python scripts/import-state-visuals.py` with GDAL (`ogr2ogr`) installed.
