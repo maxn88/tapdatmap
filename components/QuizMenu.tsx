@@ -6,6 +6,7 @@ import { useRef } from "react";
 const quizzes = [
   { id: null, label: "Daily challenge", emoji: "📅" },
   { id: "states", label: "States", emoji: "🗺️" },
+  { id: "states-easy", label: "States · Easy", emoji: "🗺️" },
   { id: "national-parks", label: "National Parks", emoji: "🏔️" },
   { id: "monuments", label: "Monuments", emoji: "🗽" },
   { id: "universities", label: "Universities", emoji: "🎓" },
