@@ -1,5 +1,5 @@
 import { dailyLevelPath, isDailyLevel, levelLabel, type DailyLevel } from "./difficulty";
-import { calculateRoundScore, SCORE_TIME_ZONE, ZERO_SCORE_MILES } from "./scoring";
+import { calculateRoundScore, MAX_POINTS_PER_ROUND, SCORE_TIME_ZONE, ZERO_SCORE_MILES } from "./scoring";
 import { scoreDate, type ScoreImage } from "./score-image";
 
 type DistanceRow = { distanceMiles: number };
@@ -7,6 +7,7 @@ type DistanceRow = { distanceMiles: number };
 const MAX_SHARE_DISTANCE_MILES = 12_500;
 
 const shareQuizzes = {
+  "zoom-in": { title: "Zoom In", href: "/quiz/zoom-in" },
   "states": { title: "States · Standard", href: "/quiz/states" },
   "states-easy": { title: "States · Easy", href: "/quiz/states?level=easy" },
   "national-parks": { title: "National Parks", href: "/quiz/national-parks" },
@@ -63,6 +64,13 @@ export function scoreSharePath(results: DistanceRow[], puzzleDate?: string, titl
   return "/score?"+q.toString();
 }
 
+export function zoomScoreSharePath(correct: boolean[]): string {
+  const date = new Intl.DateTimeFormat("en-CA", {
+    timeZone: SCORE_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(new Date());
+  return scorePlayPath(new URLSearchParams({q:"zoom-in", d:date, c:correct.map(x => x ? "1" : "0").join("")}));
+}
+
 const validAttempt = (raw: string) => /^[1-9]\d{0,5}$/.test(raw);
 
 export function parseScoreShare(q: URLSearchParams): ScoreImage | null {
@@ -70,6 +78,15 @@ export function parseScoreShare(q: URLSearchParams): ScoreImage | null {
   if (v !== null && v !== "2") return null;
   const a = q.get("a"), level = q.get("l"), quizId = q.get("q");
   const quiz = shareQuiz(quizId);
+  if (quizId === "zoom-in") {
+    const choices = q.get("c");
+    if (p || level || a || raw || !d || !/^\d{4}-\d{2}-\d{2}$/.test(d) ||
+        new Date(d+"T00:00:00Z").toJSON()?.slice(0,10) !== d || !choices || !/^[01]{5}$/.test(choices)) return null;
+    const tiles = choices.split("").map((value,i) => ({
+      roundNumber:i+1, score:value === "1" ? MAX_POINTS_PER_ROUND : 0, caption:value === "1" ? "Correct" : "Missed",
+    }));
+    return {title:"Zoom In",date:scoreDate(d),totalScore:tiles.reduce((sum,tile)=>sum+tile.score,0),tiles,binary:true};
+  }
   if (quizId !== null && (!quiz || p)) return null;
   if (level !== null && (!p || !isDailyLevel(level))) return null;
   const legacy = v === null;
@@ -87,6 +104,6 @@ export function parseScoreShare(q: URLSearchParams): ScoreImage | null {
 
 export function scoreSearchParams(input:Record<string,string|string[]|undefined>): URLSearchParams {
   const q=new URLSearchParams;
-  for (const k of ["d","m","p","v","a","l","q","r"]){const v=input[k];if(typeof v==="string")q.set(k,v);}
+  for (const k of ["d","m","p","v","a","l","q","r","c"]){const v=input[k];if(typeof v==="string")q.set(k,v);}
   return q;
 }

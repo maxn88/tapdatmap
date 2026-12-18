@@ -69,9 +69,10 @@ interface Props {
   boundary: Boundary | null;
   boundaryTarget?: [number, number];
   showStateBorders?: boolean;
+  quizView?: { zoom: number; still: string };
 }
 
-export default function Map3D({ round, phase, onGuess, guessPin, boundary, boundaryTarget, showStateBorders = false }: Props) {
+export default function Map3D({ round, phase, onGuess, guessPin, boundary, boundaryTarget, showStateBorders = false, quizView }: Props) {
   const stateId = round?.type === "state"
     ? boundaryIds[`state:${round.answer}` as keyof typeof boundaryIds]
     : undefined;
@@ -93,6 +94,15 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
     return () => observer.disconnect();
   }, [outline]);
 
+  const focusRound = useCallback(() => {
+    if (!quizView || !round) return;
+    const map = mapRef.current;
+    const center: [number, number] = [round.lng, round.lat];
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) map?.jumpTo({ center, zoom: quizView.zoom });
+    else map?.flyTo({ center, zoom: quizView.zoom, pitch: 0, bearing: 0, duration: 1050 });
+  }, [quizView, round]);
+
   const resetGlobe = useCallback(() => {
     mapRef.current?.flyTo({
       center: HOME_CENTER, zoom: homeZoom(mapFrame.current), pitch: 0, bearing: 0, duration: 650,
@@ -101,15 +111,19 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
 
   const handleClick = useCallback(
     (e: MapMouseEvent) => {
-      if (phase !== "guessing" || !satelliteReady.current || !e.target.transform.isPointOnMapSurface(e.point)) return;
+      if (quizView || phase !== "guessing" || !satelliteReady.current || !e.target.transform.isPointOnMapSurface(e.point)) return;
       const position = e.lngLat.wrap();
       onGuess(position.lat, position.lng);
     },
-    [phase, onGuess]
+    [phase, onGuess, quizView]
   );
 
   // Fly to correct answer when result is shown
   useEffect(() => {
+    if (quizView) {
+      if (phase === "guessing" && satelliteReady.current) focusRound();
+      return;
+    }
     if (phase === "result" && round && mapRef.current) {
       if (boundary) {
         const visualBounds = stateId && stateVisualBounds[stateId as keyof typeof stateVisualBounds];
@@ -130,7 +144,7 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
       });
     }
     if (phase === "guessing") resetGlobe();
-  }, [phase, round, boundary, resetGlobe, stateId]);
+  }, [phase, round, boundary, resetGlobe, stateId, quizView, focusRound]);
 
   // Arc GeoJSON between guess and answer
   const target = boundary ? boundaryTarget : round && ([round.lng, round.lat] as const);
@@ -139,6 +153,12 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
       ? buildArc(guessPin.lng, guessPin.lat, target[0], target[1])
       : null;
 
+  if (outline && quizView) return <div className="relative h-full w-full bg-slate-900">
+    {/* eslint-disable-next-line @next/next/no-img-element -- USGS export is a fixed-size aerial clue. */}
+    <img src={quizView.still} alt="Unlabeled aerial view for this round" className="h-full w-full object-cover" />
+    <a href="https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer" target="_blank" rel="noreferrer"
+      className="absolute bottom-1 right-1 rounded bg-black/75 px-2 py-1 text-[10px] text-white">USGS imagery</a>
+  </div>;
   if (outline) return <div className="relative h-full w-full">
     <OutlineMap round={round} phase={phase} onGuess={onGuess} guessPin={guessPin} boundary={boundary} boundaryTarget={boundaryTarget} showInsetLabels={!showStateBorders} />
     <button type="button" className="absolute bottom-2 right-10 z-10 min-h-10 rounded-lg bg-slate-950/90 px-3 text-xs text-white" onClick={() => {
@@ -163,19 +183,22 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
         minZoom={-0.1}
         maxZoom={15}
         mapStyle={GLOBE_STYLE}
+        interactive={!quizView}
         dragRotate={false}
         touchPitch={false}
         maxPitch={0}
-        cursor={phase === "guessing" ? "crosshair" : "default"}
+        cursor={!quizView && phase === "guessing" ? "crosshair" : "default"}
         onLoad={(event) => {
-          if (phase === "guessing") event.target.jumpTo({ center: HOME_CENTER, zoom: homeZoom(mapFrame.current) });
+          if (phase === "guessing" && !quizView) event.target.jumpTo({ center: HOME_CENTER, zoom: homeZoom(mapFrame.current) });
           satelliteReady.current = true;
           setLoaded(true);
+          if (quizView) focusRound();
           event.target.touchZoomRotate?.disableRotation();
         }}
         onError={(event) => {
           const message = event.error?.message ?? "";
           if (/webgl|gl context/i.test(message)) setOutline(true);
+          if (quizView && ("sourceId" in event && event.sourceId === "aerial")) setOutline(true);
         }}
         onClick={handleClick}
         style={{ width: "100%", height: "100%" }}
@@ -249,7 +272,7 @@ export default function Map3D({ round, phase, onGuess, guessPin, boundary, bound
 
       {!loaded && <div className="pointer-events-none absolute inset-0 grid place-items-center text-sm text-slate-200" role="status">Loading globe…</div>}
       {/* Crosshair hint */}
-      {phase === "guessing" && (
+      {!quizView && phase === "guessing" && (
         <div className="absolute bottom-11 sm:bottom-4 left-1/2 -translate-x-1/2 bg-black/75 whitespace-nowrap text-white text-xs sm:text-sm px-3 py-1.5 rounded-full pointer-events-none">
           Drag to spin · Zoom in · Tap to guess
         </div>

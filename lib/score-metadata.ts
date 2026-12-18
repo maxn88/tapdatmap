@@ -18,7 +18,7 @@ export async function scoreMetadata(q: URLSearchParams): Promise<Metadata> {
   imageParams.delete("r");
   const image=`${origin}/score/card?${imageParams.toString()}`;
   const title=`TapDatMap · ${s.totalScore.toLocaleString("en-US")} / ${maxPossibleScore(s.tiles.length).toLocaleString("en-US")}`;
-  const description=`${s.title} · ${s.date}${s.attempt ? ` · Attempt #${s.attempt}` : ""} · How close can you get? Play TapDatMap.`;
+  const description=`${s.title} · ${s.date}${s.attempt ? ` · Attempt #${s.attempt}` : ""} · ${s.binary ? "Can you name the place?" : "How close can you get?"} Play TapDatMap.`;
   return {title,description,robots:{index:false,follow:true},
     openGraph:{type:"website",siteName:"TapDatMap",title,description,url:origin+scorePlayPath(q),images:[{url:image,width:1080,height:632,alt:`TapDatMap scorecard for ${s.title}`}]},
     twitter:{card:"summary_large_image",title,description,images:[image]},

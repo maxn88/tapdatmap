@@ -1,7 +1,7 @@
 import { maxPossibleScore, scoreHue, SCORE_TIME_ZONE } from "./scoring";
 
-interface ScoreTile { roundNumber: number; score: number; distanceMiles: number; distanceCapped?: boolean }
-export interface ScoreImage { title: string; date: string; attempt?: number; totalScore: number; tiles: ScoreTile[] }
+type ScoreTile = { roundNumber: number; score: number } & ({ distanceMiles: number; distanceCapped?: boolean } | { caption: string });
+export interface ScoreImage { title: string; date: string; attempt?: number; binary?: boolean; totalScore: number; tiles: ScoreTile[] }
 
 export function scoreDate(puzzleDate?: string) {
   if (puzzleDate && /^\d{4}-\d{2}-\d{2}$/.test(puzzleDate)) {
@@ -18,7 +18,11 @@ export function tileDistance(miles: number, distanceCapped = false) {
   return `${Math.round(miles).toLocaleString("en-US")} mi`;
 }
 
-export function drawScoreImage(canvas: HTMLCanvasElement, { title, date, attempt, totalScore, tiles }: ScoreImage) {
+export function tileCaption(tile: ScoreTile) {
+  return "caption" in tile ? tile.caption : tileDistance(tile.distanceMiles, tile.distanceCapped);
+}
+
+export function drawScoreImage(canvas: HTMLCanvasElement, { title, date, attempt, totalScore, tiles, binary }: ScoreImage) {
   const rows = Math.max(1, Math.ceil(tiles.length / 5));
   canvas.width=1080; canvas.height=632+(rows-1)*164;
   const c=canvas.getContext("2d");
@@ -57,11 +61,11 @@ export function drawScoreImage(canvas: HTMLCanvasElement, { title, date, attempt
     pill(x+11,y+11,158,12,6,accent);
     text(x+16,y+39,`ROUND ${tile.roundNumber}`,16,"#b8c8dc",true);
     text(x+15,y+65,fmt(tile.score),35,accent,true);
-    text(x+16,y+113,tileDistance(tile.distanceMiles,tile.distanceCapped),19,"#c5d3e6");
+    text(x+16,y+113,tileCaption(tile),19,"#c5d3e6");
   });
   c.strokeStyle="#334259";c.beginPath();c.moveTo(64,529+plus);c.lineTo(1016,529+plus);c.stroke();
   text(66,550+plus,"TAPDATMAP.COM",19,"#f9ce59",true);
-  text(1013,550+plus,"How close can you get?",21,"#c5d3e6",false,true);
+  text(1013,550+plus,binary ? "Can you name the place?" : "How close can you get?",21,"#c5d3e6",false,true);
 }
 
 export function createScoreImage(data: ScoreImage): Promise<File> {
